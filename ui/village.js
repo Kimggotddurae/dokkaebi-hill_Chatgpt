@@ -1,0 +1,27 @@
+window.VillageUI=(()=>{
+  const tabs=[['inn','주막'],['hire','용병소'],['shop','장터'],['forge','대장간']]
+  function offer(s,o){
+    const portrait=o.actor?actor(o.id,Run.level(s.party.find(p=>p.id===o.id)||{xp:0})>=3):icon(o.icon||o.id)
+    return '<div class="offer">'+portrait+'<div><b>'+o.title+'</b><p>'+o.info+'</p></div>'+
+      btn('buy',o.lock||o.price+'냥','mini',o.id,!!o.lock||s.gold<o.price)+'</div>'
+  }
+  function show(s,tab='inn',message=''){
+    if(!Village.open(s))return
+    Village.prepare(s,tab)
+    const n=Journey.tier(s.stage),cleared=s.stage-1
+    const title=Journey.town(n),next=Journey.town(n+1)
+    const headline=message||(cleared%5===0?title+' 도착!':cleared+'고개 돌파!')
+    const market=tabs.map(([id,name])=>btn('town',name,'mini '+(id===tab?'active':''),id)).join('')
+    const hdr='<div class="villageTop"><b>'+headline+'</b><span>'+icon('coin')+s.gold+'냥</span></div>'
+    const offers=Village.offers(s,tab).map(o=>offer(s,o)).join('')
+    const progress='<div class="villageRoute"><span>'+n+'구역 · '+s.stage+'고개</span><span>'+next+'까지 '+(5*n-cleared)+'승</span></div>'
+    const foot='<div class="rowBtns townFoot">'+btn('close','원정대 정비','mini')+btn('depart',s.stage+'고개 출전','mini active')+'</div>'
+    Dialogs.show(title,'<div class="panorama"></div>'+hdr+progress+'<div class="rowBtns tabs">'+market+
+      '</div><div class="tradeList '+tab+'">'+offers+'</div>'+foot,'town')
+    $('modal').dataset.tab=tab
+    const c=Art.make(320,88)
+    paintVillage(c.getContext('2d'),n)
+    document.querySelector('.panorama').append(c)
+  }
+  return {show}
+})()

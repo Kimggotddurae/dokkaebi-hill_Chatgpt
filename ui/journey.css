@@ -1,0 +1,62 @@
+#challenge{position:absolute;top:16px;left:16px;padding:2px 13px 3px 8px;border:2px solid #edbc6a;box-shadow:0 0 0 2px #231b28,0 4px 0 1px #1e1b26b0;background:#241e33eb;color:#ffdf86;display:flex;align-items:center;gap:8px;height:41px;border-radius:4px;font-size:17px;font-weight:bold}
+#challenge canvas{width:27px}
+#challenge small{color:#fff0c9;font-weight:400;border-left:2px solid #846256;padding-left:9px}
+#challenge.daily{color:var(--teal);border-color:var(--teal)}
+#boss{top:70px}
+#town.locked{filter:saturate(.6);color:#e3caa5}
+#town.locked i{opacity:.75}
+#place{white-space:nowrap}
+#route .target{outline:2px solid #fff3ba;outline-offset:2px}
+#route .fifth:not(.past):not(.here){background:#bd744c;border-color:#ffbc76}
+#stage{min-width:286px}
+#stage.daily{box-shadow:inset 0 -4px #83edc3,inset 0 -7px #235253}
+#trail{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.35;color:#ffe4a6}
+#crew{gap:6px}
+#game:not(.vertical) #crew .portrait{gap:1px;padding-inline:2px}
+#game:not(.vertical) #crew canvas{width:41px}
+#game:not(.vertical) #crew small{font-size:11px}
+#game:not(.vertical) #crew strong{font-size:11px}
+#game:not(.vertical) #crew b{font-size:14px}
+#game:not(.vertical) #crew .ct{gap:4px}
+#game:not(.vertical) #crew .ct small.tight{letter-spacing:-1px}
+#game.tall #challenge{height:60px;font-size:22px}
+.tall #challenge small{font-size:18px}
+.tall #challenge canvas{width:33px}
+.tall #boss{top:84px}
+.vertical #boss>div{width:154px}
+.vertical #stage{padding-inline:24px}
+.vertical #trail{font-size:17px}
+.tall #trail{font-size:19px}
+#game .bagPreview canvas{width:54px}
+#game.vertical .bagPreview canvas{width:62px}
+#game .summonStage{gap:18px}
+#game .rates small{font-size:14px}
+#game.vertical .rates small{font-size:18px}
+.challengeHead,.dailyGift,.bestGrid,.duelArena,.duelTeam{display:flex;align-items:center}
+.challengeHead,.dailyGift{gap:20px}
+.challengeHead canvas,.dailyGift canvas{width:66px}
+.challengeHead span{color:#dbcdbf;font-size:17px}
+.bestGrid{gap:14px;margin:19px 0 12px}
+.bestGrid>div{flex:1;padding:12px;text-align:center;color:#e6d2c2;background:#201b30;border:2px solid #69516a}
+.bestGrid b{display:block;font-size:26px;color:var(--teal)}
+.pathMeter{height:10px;background:#17142b;border:2px solid #141224}
+.pathMeter i{display:block;height:100%;background:#ffcc73}
+.dailyGift{padding:14px;margin:15px 0;background:#443247;border-left:5px solid #f2bc6f}
+#modal .dailyGift p{font-size:16px;margin:0}
+#modal.challenge .rowBtns>*{font-size:18px}
+.vertical #modal .dailyGift p,.vertical .challengeHead span{font-size:21px}
+.tall #modal.challenge .rowBtns>*{font-size:23px}
+.gradeSelect button{flex:none}
+.gradeSelect h3{flex:1;text-align:center}
+.gradeSelect button:disabled{opacity:.35}
+.duelArena{background:linear-gradient(#344358,#29374b 48%,#325555 48%,#1e3437);border:3px solid #97674a;justify-content:space-around;padding:14px 12px;min-height:213px}
+.duelTeam{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+.fighter{text-align:center;position:relative}
+.fighter b{position:absolute;left:-3px;top:0;background:#17152d;color:white;min-width:20px;line-height:22px;font-size:14px;padding:1px 3px}
+.fighter canvas{width:67px}
+.fighter .hp{width:84%;margin:auto}
+.duelArena>.fighter canvas{width:112px;transform:scaleX(-1)}
+.duelArena>.fighter .hp em{background:#f66668;box-shadow:inset 0 -2px #ca473d}
+.fighter.defeated{opacity:.25}
+#score{font-size:20px;text-align:center;color:var(--gold);padding:9px 0;background:#1d1b30}
+.vertical .gradeSelect h3,.vertical #score{font-size:23px}

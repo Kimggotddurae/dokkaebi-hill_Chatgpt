@@ -1,0 +1,86 @@
+// 원정과 도전의 저장, 동료 성장, 승패 및 이전 버전 변환.
+window.Run=(()=>{
+  const level=p=>1+Math.floor(p.xp/3)
+  const baseHP=(p,base=DB.heroes[p.id][2])=>base*(1+.17*(level(p)-1)+(level(p)>=3?.14:0))
+  const health=p=>Math.round(baseHP(p)*Recruit.scale(p)*(1+.25*(p.armor||0)))
+  const power=(s,p)=>Math.round(DB.heroes[p.id][3]*(1+.19*(level(p)-1)+(level(p)>=3?.17:0))*
+    (s.relics.includes('scroll')?1.2:1)*Recruit.scale(p)*(1+.25*(s.weapon||0)))
+  const luck=s=>s.luck+(s.relics.includes('bell')?12:0)
+  const crit=s=>Math.min(55,10+luck(s))
+  const names=p=>DB.heroes[p.id][+(level(p)>=3)]
+  function improve(p,patch){
+    const old=health(p)
+    Object.assign(p,patch)
+    p.hp=Math.min(health(p),p.hp+health(p)-old)
+  }
+  const grow=(p,xp)=>improve(p,{xp:p.xp+xp})
+  function recruit(s,id,grade='F'){
+    const p={id,grade,armor:s.armor,xp:Math.floor((s.stage-1)*.95)}
+    p.hp=health(p);s.party.push(p);return p
+  }
+  const available=s=>Object.keys(DB.heroes).filter(id=>!s.party.some(p=>p.id===id))
+  function fresh(day=''){
+    const best=Challenge.best(day)
+    const s={version:3,stage:1,lives:3,gold:120,luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
+      throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
+      day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
+    for(const id of ['hwarang','dosa','mudang'])recruit(s,id)
+    return s
+  }
+  const save=s=>Challenge.set(Challenge.key(s.day),{...s,auto:false})
+  function load(day=''){
+    const s=Challenge.get(Challenge.key(day))
+    if(s?.version===3&&s.day===day){
+      s.best=Math.max(s.best,Challenge.best(day))
+      return s
+    }
+    if(!day&&[1,2].includes(s?.version)){
+      const {spins,board,locks,...progress}=s
+      const upgraded={...fresh(),...progress,version:3,gold:s.gold+([0,0,20,60][spins]||0),auto:false}
+      for(const p of upgraded.party){
+        p.grade=p.grade||'F'
+        // 이전 화랑의 기본 체력은 154였다. 당시 체력 비율만 새 등급에 맞춰 옮긴다.
+        const oldMax=Math.round(baseHP(p,p.id==='hwarang'?154:undefined))
+        p.hp=Math.min(health(p),Math.ceil(health(p)*p.hp/oldMax))
+      }
+      if(upgraded.status==='won'){
+        upgraded.status='ready';upgraded.stage=11;upgraded.arrival=true
+      }
+      upgraded.access=upgraded.stage>1&&upgraded.status==='ready'
+      Challenge.record(upgraded);save(upgraded)
+      return upgraded
+    }
+    return fresh(day)
+  }
+  function stock(s,channel='shop'){
+    const rng=Challenge.rng(s,channel)
+    const a=Object.keys(DB.relics).filter(k=>!s.relics.includes(k))
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]
+    }
+    return a
+  }
+  function finish(s,units,won){
+    s.kill+=units.filter(u=>u.enemy&&u.hp<=0).length
+    const gold=won?Journey.reward(s):0,promoted=[]
+    s.gold+=gold
+    for(const [i,p] of s.party.entries()){
+      p.hp=Math.max(0,Math.ceil(units[i].hp))
+      const before=level(p)
+      if(won)grow(p,1)
+      if(level(p)>before)promoted.push(names(p))
+      p.hp=won?Math.min(health(p),p.hp+Math.ceil(health(p)*(s.relics.includes('gourd')?.36:.18))):health(p)
+    }
+    s.throws=[];s.freeDraw=true;s.receipt=null;s.stock=[]
+    s.access=won;s.arrival=won&&!s.auto
+    let passed=false
+    if(!won){s.auto=false;if(--s.lives===0)s.status='lost'}
+    else{
+      if(s.stage%2===0&&s.relics.length<5)s.draft=stock(s,'relic').slice(0,3)
+      s.stage++
+      passed=Challenge.record(s)
+    }
+    save(s);return {gold,promoted,passed}
+  }
+  return {fresh,save,load,level,health,power,luck,crit,grow,improve,names,recruit,available,stock,finish}
+})()

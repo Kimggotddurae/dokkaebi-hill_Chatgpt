@@ -1,0 +1,32 @@
+#modal.town{width:706px}
+.town .content{padding:15px 30px 13px}
+.town .modalTop{padding:10px 22px 14px}
+.town .close{top:8px}
+.panorama{border:2px solid #121022}
+.panorama canvas{width:100%}
+.villageTop,.villageRoute,.villageTop span{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.villageTop{padding:6px 14px;color:#ffe492;background:#221d32;border-bottom:2px solid #65516a;font-size:19px}
+.villageTop b{color:var(--teal)}
+.villageTop canvas{width:28px}
+.villageRoute{font-size:16px;color:#ebd4b9;padding:7px 5px 0}
+.town .tabs{padding:13px 0 6px}
+.town .offer{padding:9px 0}
+.town .offer canvas{width:49px}
+.town .tradeList.hire{display:grid;grid-template-columns:1fr 1fr;gap:0 19px}
+.town .hire .offer{gap:6px}
+.town .hire .offer canvas{width:47px}
+.town .hire .offer b{font-size:16px}
+#modal .hire .offer p{font-size:13px}
+.town .hire .offer button{min-width:82px;font-size:15px}
+.townFoot{padding:17px 0 8px}
+#game.vertical #modal.town{width:746px}
+.vertical .villageTop,.vertical .villageRoute{font-size:20px}
+.vertical .tradeList .offer b,.vertical .town .hire .offer button{font-size:18px}
+.vertical .town .hire .offer button{min-width:86px}
+.vertical #modal .hire .offer p{font-size:16px}
+.tall .villageTop,.tall .villageRoute,.tall .tradeList .offer b{font-size:23px}
+.tall #modal .hire .offer p{font-size:20px}
+.tall .town .hire .offer button{font-size:20px;min-width:99px}
+.tall .town .hire .offer canvas{width:54px}
+.tall .town .offer{padding:18px 0}
+.tall .town .tabs{padding:25px 0 10px}

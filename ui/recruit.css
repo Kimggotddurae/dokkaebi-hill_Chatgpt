@@ -1,0 +1,52 @@
+#summon{display:flex;align-items:center;margin-left:auto;gap:6px;flex:none;border:2px solid #bd7951;font-size:15px;color:#ffe097;padding:0 10px;height:31px;background:#533041;box-shadow:0 2px #131323,inset 0 2px #784351}
+#summon canvas{width:23px}
+#summon b{color:#98f2c9;font-size:14px}
+#summon:disabled{filter:grayscale(.5);opacity:.65}
+.portrait strong{font-size:12px}
+.drawHeader,.drawHeader span,.summonStage,.bagPreview,.rates>div{display:flex;align-items:center}
+.drawHeader{justify-content:space-between;color:var(--gold)}
+.drawHeader span{gap:5px}
+.drawHeader canvas{width:31px}
+.drawHeader small,.rates small{color:#9ee8c9}
+.summonStage{height:143px;margin:9px 0 14px;background:#14142b;position:relative;overflow:hidden;isolation:isolate;justify-content:center;gap:26px;box-shadow:0 0 0 3px #181222;text-shadow:2px 2px #191322}
+.scenery{width:100%;position:absolute;bottom:-56px;z-index:-2;opacity:.44}
+.summonStage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#321c3150,#171632ad)}
+.bagPreview{position:relative;gap:2px}
+.bagPreview canvas{width:63px;filter:drop-shadow(0 4px #1e1726a8)}
+.summonStage>b,.drawText>b{color:#ffea9b;font-size:22px}
+.revealHero canvas{width:117px;filter:drop-shadow(0 4px #221631bf)}
+.drawText{min-width:210px}
+#modal.summon p{font-size:16px;margin:13px 0}
+#modal.summon .content{padding:16px 24px 11px}
+.summon .primary{height:54px;font-size:21px}
+.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}
+.rates>div{background:#201e32;padding:4px 11px;font-size:16px;gap:5px}
+.rates>div b{margin-left:auto}
+.rates small{text-align:right;min-width:49px}
+.vertical #log{display:none}
+.vertical #summon{font-size:18px;height:34px}
+.tall #summon{height:42px;font-size:20px}
+.tall #summon b,.tall .portrait strong{font-size:16px}
+.vertical #modal.summon p,.vertical .rates>div,.vertical .rates small,.vertical .drawHeader small{font-size:20px}
+.vertical .summonStage{height:189px}
+.vertical .bagPreview canvas{width:77px}
+.tall #modal.summon p,.tall .rates>div,.tall .rates small,.tall .drawHeader small{font-size:22px}
+.tall .summon .primary{height:70px;font-size:28px}
+.tall .summonStage{height:215px}
+.bundle{position:absolute;display:none;pointer-events:none}
+.bundle canvas{width:90px}
+.ct small{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+#game:not(.reduce) .opening .revealHero{animation:arrive .4s cubic-bezier(.22,.9,.4,1.25) .36s backwards}
+#game:not(.reduce) .opening .drawText{animation:award .4s ease-out .36s backwards}
+#game:not(.reduce) .opening.lucky:before{animation:glory 1.05s ease-out .34s}
+#game:not(.reduce) .opening .bundle{display:block;animation:unwrap .45s ease-in both}
+@keyframes unwrap{0%{scale:.6;rotate:-18deg}30%{scale:1.1;rotate:11deg}57%{scale:1;rotate:-10deg}78%{scale:1.2;rotate:6deg;filter:brightness(1.1)}100%{scale:1.55;filter:brightness(2.1);opacity:0;visibility:hidden}}
+@keyframes arrive{0%{translate:0 104px;scale:.3;filter:brightness(6)}45%{translate:0 -8px;scale:1.08;filter:brightness(2.7)}100%{translate:0 0;scale:1}}
+@keyframes award{0%,45%{opacity:0;translate:12px 0}}
+@keyframes glory{0%,23%{background:#ffd451}100%{background:#ed852300}}
+}
+#game:not(.vertical) .portrait{padding-inline:4px;gap:4px}
+#game:not(.vertical) .portrait canvas{width:46px}
+#game:not(.vertical) .ct small{font-size:12px}
+#game.reduce *,#game.reduce *:before,#game.reduce *:after{animation:none!important;transition:none!important}

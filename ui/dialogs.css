@@ -1,0 +1,117 @@
+#notice,#toast,#cover:not(:empty){position:absolute;text-align:center;line-height:1.5}
+#notice:not(:empty),#toast,.resume{padding:11px 24px;background:#211c31ed;box-shadow:0 0 0 3px #231729,inset 0 0 0 2px #9e6844;border:3px solid #ffdd86}
+#notice{top:34%;left:50%;transform:translate(-50%,-50%);font-size:26px;color:#ffe593;text-shadow:2px 2px #39192a;pointer-events:none}
+#notice small{color:white;font-size:17px}
+#toast{z-index:18;bottom:161px;left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:.16s;max-width:85%}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#cover:not(:empty){inset:0;display:grid;place-items:center;background:#12122565}
+.resume{display:flex;align-items:center;gap:8px;font-size:25px}
+#shade{position:absolute;inset:0;z-index:15;display:flex;justify-content:center;align-items:center;background:#0d0b20ac;box-shadow:0 0 0 100vmax #0d0b20ac}
+#shade[hidden]{display:none}
+#modal{width:660px;max-height:760px;border-color:#da9d58;padding:0;background:#2c273f;box-shadow:inset 0 0 0 4px #63413e,0 0 0 4px #140e20,0 8px 0 5px #161122;animation:open .14s ease-out;font-size:18px;line-height:1.55;overflow:auto}
+@keyframes open{from{transform:translateY(12px);opacity:.4}}
+.modalTop{padding:15px 22px;text-align:center;font-size:24px;color:#ffdf8d;text-shadow:2px 2px #4b2927;background:#4e3042;box-shadow:inset 0 -3px #ac724b;position:relative}
+h2,h3,p{margin:0}h2{font-size:25px}h3{color:#ffdf88;font-size:21px}
+.close{position:absolute;right:18px;top:13px;width:40px;height:40px;line-height:36px;background:#332238;border:2px solid #bb8252}
+.content{padding:24px 30px 28px}
+#modal p{margin:8px 0}
+.note{color:#c2b8d2;font-size:16px}
+li{margin-bottom:10px;padding-left:7px}ol{padding-left:26px}
+li::marker{color:#ffdb8a}
+.rowBtns,.setting,.offer,.rows>div,.choices,.detail,.ending>div,.vill div,.vill span{display:flex;align-items:center;gap:15px}
+.rowBtns,.choices,.ending>div{justify-content:center}
+.rowBtns{padding:12px 0}
+.rowBtns>*{flex:1;color:#ffe6a0}
+.tabs{gap:12px;padding:16px 0 10px}
+.setting{justify-content:space-between;padding:12px 0;border-bottom:2px solid #4c3f56}
+.setting button,.offer button{min-width:105px;color:var(--gold)}
+.offer button:disabled{filter:grayscale(.8) brightness(.72)}
+.active{background:#21675e;border-color:#7cd2ae;color:#eeffde;box-shadow:inset 0 3px #56aa82,inset 0 -3px #173e47,0 3px 0 2px #151324}
+.choices{align-items:stretch;margin-top:20px}
+.choice{display:flex;flex-direction:column;align-items:center;width:32%;padding:22px 15px;gap:14px;border:3px solid #ad7044;background:linear-gradient(#ffefbb,#e6c28f);box-shadow:0 0 0 3px #18172a;color:#3a1f27;line-height:1.45;font-size:16px}
+.choice b{font-size:18px}
+.choice canvas{width:73px}
+.detail{gap:30px;margin-bottom:20px}
+.detail canvas{width:130px}
+.ending{text-align:center;padding:15px 0}
+.ending canvas{width:78px}
+.ending h3{margin-top:13px}
+.ending button{margin:24px auto 0;width:66%}
+.rows>div{font-size:16px;gap:8px;padding:6px;border-bottom:2px solid #4c3f56}
+.rows canvas{width:32px}
+.rows b{flex:none;width:127px;color:var(--gold)}
+.vill{height:118px;background:#508c91;position:relative;overflow:hidden;box-shadow:0 0 0 3px #171524}
+.vill canvas.view{width:100%;position:absolute;bottom:-112px}
+.vill div{position:absolute;bottom:0;left:0;right:0;background:#211e33cd;padding:5px 16px;justify-content:space-between;color:#ffdf88}
+.vill span{gap:8px}.vill i canvas{width:32px}
+.offer{padding:13px 0;border-bottom:2px solid #574451}
+.offer canvas{width:58px}
+.offer>div{flex:1}
+.offer b{color:var(--gold)}
+#modal .offer p{font-size:16px;margin:3px 0}
+#modal .full{text-align:center;padding:25px}
+#game.vertical{width:796px;height:1138px}
+.vertical h1{width:211px}
+.vertical #logo{width:211px;height:auto}
+.vertical .mini{min-width:42px;height:41px}
+.vertical nav{gap:10px;min-width:208px}
+.vertical #town{font-size:0;gap:0;padding:1px 4px}
+.vertical .resources{min-width:0}
+.vertical .resources button{padding:0 9px;font-size:18px;gap:5px}
+.vertical .resources button canvas{width:26px}
+.vertical .resources button small{font-size:15px}
+.vertical #lives{gap:0}
+.vertical #board{grid-template-columns:338px 394px;grid-template-rows:437px 128px 402px}
+.vertical #arena{grid-area:1/1/2/3}
+.vertical #machine{grid-area:2/1/4/2}
+.vertical #party{grid-area:3/2/4/3;display:block}
+.vertical #relics{grid-area:2/2/3/3}
+.vertical #crew{flex-wrap:wrap;height:235px;gap:10px}
+.vertical #crew button{min-width:45%;flex:0 0 48%}
+.vertical .ct b{font-size:18px}
+.vertical #startArea{width:100%;flex-direction:row;border-left:0;border-top:2px solid #55435a;margin-top:14px;padding:15px 0 0}
+.vertical #start{width:59%}
+.vertical #auto{font-size:18px}
+.vertical #log{font-size:13px;white-space:normal;text-align:right}
+.vertical #modal{width:750px;font-size:22px;max-height:1095px}
+.vertical .setting button,.vertical .offer button{min-width:120px}
+.vertical .note,.vertical #modal .offer p,.vertical .rows>div,.vertical .choice{font-size:20px}
+.vertical .rows b{width:155px}
+/* 세로 휴대폰에서는 상단 자원과 전투 버튼에 한 줄씩 할당한다. */
+#game.tall{height:1364px}
+.tall header{height:188px;flex-wrap:wrap;align-content:center;gap:12px}
+.tall h1{width:327px}.tall #logo{width:312px}
+.tall .resources{width:100%;height:68px;order:3}
+.tall .resources button{width:33%;height:43px;gap:10px;font-size:30px}
+.tall .resources button canvas{width:43px}
+.tall .resources button small{font-size:24px}
+.tall nav{margin-left:auto;gap:16px}
+.tall .mini,.tall .controls button{height:62px;min-width:64px;font-size:25px}
+.tall .mini canvas,.tall .controls canvas{width:36px}
+.tall #town{font-size:25px;padding:0 22px;gap:8px}
+.tall #board{grid-template-rows:437px 136px 522px}
+.tall #machine{height:546px;transform:scale(1.04);transform-origin:top left}
+.tall #relics,.tall #party{margin-left:10px}
+.tall .subhead{font-size:24px;height:34px}
+.tall .subhead small{font-size:20px}
+.tall #crew{height:295px}
+.tall #crew button{height:86px}
+.tall .ct b{font-size:20px}.tall .ct small{font-size:17px}
+.tall .portrait canvas{width:56px}
+.tall #startArea{flex-direction:column;align-items:center;gap:15px}
+.tall #start{width:100%;font-size:29px;height:66px}
+.tall #auto{font-size:23px;gap:13px}
+.tall #auto span{transform:scale(1.28)}
+.tall #log{font-size:14px}
+.tall #stage{min-width:288px}
+.tall #place{font-size:25px}
+.tall #place small{font-size:21px}
+.tall #info{font-size:18px}
+.tall #machine:after{content:"물음표를 눌러 족보 보기";position:absolute;top:559px;left:10px;right:10px;text-align:center;color:#c6b1ac;font-size:18px}
+.tall .setting button,.tall .offer button{min-width:135px}
+.tall #modal{font-size:25px;max-height:1260px}
+.tall #modal .note,.tall #modal .offer p,.tall .rows>div,.tall .choice{font-size:22px}
+.tall .rows b{width:174px}
+.tall .close{width:50px;height:50px;top:9px}
+#modal{word-break:keep-all}
+.fxControls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
