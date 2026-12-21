@@ -5,11 +5,13 @@ const btn=(what,txt,cl='',value='',disabled=false)=>'<button class="'+cl+'" data
 window.HUD=(()=>{
   const root=$('game')
   function resize(){
-    const vertical=innerHeight>innerWidth*.97
-    const tall=innerHeight>innerWidth*1.62
+    // 모바일에서는 배율 적용 전 캔버스가 window.innerWidth를 넓힐 수 있다.
+    const {clientWidth:width,clientHeight:height}=document.documentElement
+    const vertical=height>width*.97
+    const tall=height>width*1.62
     root.classList.toggle('tall',tall)
     root.classList.toggle('vertical',vertical)
-    root.style.setProperty('--z',Math.min(innerWidth/(vertical?796:1344),innerHeight/(tall?1364:vertical?1138:808)))
+    root.style.setProperty('--z',Math.min(width/(vertical?796:1344),height/(tall?1364:vertical?1138:808)))
   }
   function roster(s){
     $('partyCount').textContent=s.party.length+' / 6'

@@ -1,0 +1,20 @@
+.privacyState,.surveyInvite{display:flex;align-items:center;gap:14px}
+.privacyState h3,.surveyThanks{color:var(--teal)}
+.privacyState canvas,.surveyInvite canvas{width:38px}
+.privacyDetails{margin:17px 0;padding:12px 16px 4px;background:#201d32;border-left:4px solid #c59350}
+.surveyInvite{border-top:2px solid #58475b;margin-top:13px;padding:21px 0 4px}
+.surveyInvite button{margin-left:auto;padding:0 15px;color:var(--gold)}
+.surveyThanks{text-align:center}
+.surveyGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:15px 0 24px}
+.surveyGrid .mini{font-size:17px;height:49px}
+.surveyGrid.ratings .mini{flex-direction:column;height:80px;gap:3px}
+.surveyGrid b{color:var(--gold);font-size:21px}
+.surveyGrid .active b{color:#aefbef}
+.survey button:disabled{opacity:.5;filter:grayscale(.8)}
+.vertical .surveyGrid .mini{font-size:21px;height:63px}
+.vertical .surveyGrid.ratings .mini{height:99px}
+.vertical .surveyGrid b,.vertical .survey h3,.vertical .privacy h3{font-size:25px}
+.tall .surveyGrid{gap:21px;margin:24px 0 35px}
+.tall .surveyGrid .mini{height:76px;font-size:23px}
+.tall .surveyGrid.ratings .mini{height:112px}
+.tall .surveyGrid b{font-size:27px}

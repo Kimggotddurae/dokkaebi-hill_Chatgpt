@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>플레이 통계 연결 · 도깨비 고개</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+  <header><a href="../">← 도깨비 고개</a><span>운영자용 · 3.1</span></header>
+  <h1>플레이 통계 연결</h1>
+  <p>준비된 비공개 통계 시트의 소유자가 PC에서 한 번만 진행하세요. 시트의 공유 범위는 <b>제한됨</b>으로 유지하세요.</p>
+  <section>
+    <h2>1. 수신 코드 복사</h2>
+    <p>아래 버튼은 수신기 파일 다섯 개를 순서대로 모아 복사합니다. 이 화면에서 Google에 접속하거나 계정 정보를 받지 않습니다.</p>
+    <button id="copy" disabled>수신 코드 복사</button>
+    <p id="status" role="status">코드를 준비 중입니다.</p>
+    <details><summary>코드 확인 · 직접 복사</summary><textarea aria-label="Apps Script 수신 코드" spellcheck="false" readonly></textarea></details>
+  </section>
+  <section>
+    <h2>2. 시트에서 한 번 실행</h2>
+    <ol>
+      <li>준비된 <b>도깨비 고개 플레이 통계</b> 시트에서 <b>확장 프로그램 → Apps Script</b>를 여세요.</li>
+      <li>새 프로젝트의 <b>Code.gs</b>에 들어 있는 기본 예제 전체를 복사한 코드로 교체하고 저장하세요. 기존에 작성한 코드가 있다면 덮어쓰지 마세요.</li>
+      <li>편집기 위쪽 함수 선택에서 <b>setup</b>을 고르고 <b>실행</b>을 누르세요. 본인이 만든 프로젝트와 요청 권한을 확인하고 허용하세요. 실행 로그에 완료가 떠야 합니다.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>3. 수신 주소 받기</h2>
+    <ol>
+      <li><b>배포 → 새 배포</b>에서 톱니바퀴를 눌러 <b>웹 앱</b>을 선택하세요.</li>
+      <li>실행 사용자는 <b>나</b>, 액세스 권한은 <b>모든 사용자</b>로 선택하고 배포하세요. 조직 계정에서 이 선택지가 차단되면 관리자 정책을 따르세요.</li>
+      <li>웹 앱 URL 중 <b>/exec</b>로 끝나는 주소만 개발 담당자에게 전달하세요. 시트 주소, 비밀번호, 토큰은 필요 없어요. 수신 주소는 공개 게임 코드에 들어갑니다.</li>
+    </ol>
+    <p>로그아웃한 창에서 수신 주소를 열면 <code>{"version":"3.1","ready":true}</code>가 표시됩니다. 이 확인으로 플레이 기록이 추가되지는 않습니다.</p>
+  </section>
+  <details>
+    <summary>수집 중단과 사용량 관리</summary>
+    <p>Apps Script 편집기에서 <b>stopCollection</b>을 실행하면 새 기록 저장을 멈춥니다. 재개할 때는 <b>startCollection</b>을 실행하세요. 외부 요청 자체를 중단하려면 배포 관리에서 해당 배포를 보관처리하세요.</p>
+    <p>한국 시각 하루 최대 1,000건의 유효 요청을 처리하며 각 입력 탭은 3,000행까지만 씁니다. Google 할당량, 통신 실패 또는 가득 찬 탭 때문에 기록이 빠질 수 있습니다. 기록은 공개 순위나 보상 판정에 사용하지 마세요.</p>
+  </details>
+</main>
+<script src="modules.js"></script><script src="guide.js"></script>
+</body>
+</html>

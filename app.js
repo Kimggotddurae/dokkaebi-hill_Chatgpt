@@ -23,7 +23,9 @@
     }
   }
   function toss(go=false){
+    const due=Yut.cost(g.s)
     if(g.mode!=='ready'||g.paused||!Yut.toss(g.s))return
+    window.Stats?.event('toss',g.s,!go,due)
     Run.save(g.s)
     g.mode='toss';g.timer=0;g.go=go;draw()
     Sounds.play('toss')
@@ -36,6 +38,7 @@
     g.message=''
     if(s.freeDraw){
       const card=Recruit.draw(s)
+      window.Stats?.event('draw',s,card,0)
       g.message='무료 뽑기 · '+card.grade+' '+DB.heroes[card.id][0]+(card.dup?' 경험치 +1':' 합류!')
       Run.save(s)
       if($('game').classList.contains('vertical')||['X','SSR','SR','S'].includes(card.grade))HUD.toast(g.message)
@@ -43,7 +46,11 @@
     }
     const bonus=Yut.commit(s)
     g.accumulator=0
-    g.b=new Battle(s,bonus,Effects.emit)
+    g.b=new Battle(s,bonus,(type,data)=>{
+      window.Stats?.event('effect',type,data,g.b.time)
+      Effects.emit(type,data)
+    })
+    window.Stats?.event('start',s,g.b,bonus)
     g.mode='battle';g.timer=0;g.go=false
     g.paused=false;Sounds.scene(true);Sounds.play('start')
     for(let u of g.b.units.filter(v=>!v.enemy)){
@@ -72,8 +79,10 @@
   function buy(id){
     if(Dialogs.current!=='town'||g.mode!=='ready')return
     const tab=$('modal').dataset.tab
+    const before=g.s.gold,owned=g.s.party.some(p=>p.id===id)
     const msg=Village.buy(g.s,tab,id)
     if(!msg)return
+    window.Stats?.event('buy',g.s,tab,id,before-g.s.gold,owned)
     ready(msg);town(tab,msg);Sounds.play('coin')
   }
   function switchRun(day,restart=false){
@@ -93,6 +102,10 @@
       case 'rules':YutUI.rules(s);break
       case 'help':Dialogs.help();break
       case 'settings':Dialogs.settings(g);break
+      case 'privacy':PrivacyUI.consent();break
+      case 'survey':PrivacyUI.survey(s);break
+      case 'consent':case 'rate':case 'reason':case 'respond':case 'back-end':
+        PrivacyUI.action(action,v,s);break
       case 'close':Dialogs.close();break
       case 'opt':
         opt[v]=!opt[v]
@@ -119,8 +132,10 @@
       case 'summon':if(g.mode==='ready')RecruitUI.show(s);break
       case 'draw':{
         if(g.mode!=='ready'||Dialogs.current!=='summon')return
+        const due=Recruit.cost(s)
         const card=Recruit.draw(s)
         if(!card)return
+        window.Stats?.event('draw',s,card,due)
         Run.save(s);ready();RecruitUI.show(s,true)
         Sounds.play(['X','SSR','SR','S'].includes(card.grade)?'jackpot':card.dup?'pair':'evolve')
         break
@@ -148,11 +163,14 @@
         s.relics.push(v);s.draft=[];Run.save(s);Dialogs.close(true);Sounds.play('evolve');ready(DB.relics[v][0]+' 획득!');break
       }break
       case 'reset':Dialogs.show('새 원정','<p>현재 모드의 동료와 엽전은 초기화돼요. 최고 기록을 남기고 다시 시작할까요?</p><div class="rowBtns">'+btn('close','취소','mini')+btn('new','처음부터','mini')+'</div>','reset');break
-      case 'new':switchRun(s.day?Challenge.today():'',true);break
+      case 'new':
+        if(s.status==='lost')window.Stats?.event('retry',s)
+        switchRun(s.day?Challenge.today():'',true);break
     }
   }
   function animate(dt){
     const s=g.s
+    window.Stats?.event('seconds',dt)
     g.time+=dt
     g.timer+=dt
     if(g.mode==='ready'){
@@ -184,6 +202,7 @@
       if(g.mode==='battle'&&g.b.done){
         g.mode='after';g.timer=0
         const won=g.b.done==='win'
+        window.Stats?.event('finish',s,g.b,won,won?Journey.reward(s):0)
         draw()
         const king=s.stage%10===0
         const overtook=won&&s.target>0&&s.stage===s.target+1
