@@ -1,0 +1,22 @@
+.town .tabs .mini{white-space:nowrap;padding:0 4px}
+.town .tabs .active{background:#21675e;border-color:#7cd2ae;color:#eeffde;box-shadow:inset 0 3px #56aa82,inset 0 -3px #173e47,0 3px 0 2px #151324}
+.vaultHead,.vaultActions{display:flex;align-items:center;gap:12px}
+.vaultHead{background:#1e1b2e;border:2px solid #866041;box-shadow:inset 0 0 0 3px #3c2836;padding:8px 16px;margin:12px 0 14px}
+.vaultHead canvas{width:66px}
+.vaultHead strong{display:block;line-height:1.22;font-size:26px;color:#ffda77}
+.vaultYield{margin-left:auto;text-align:right;color:#d7cad6}
+.vaultYield span{display:block}
+.vaultYield b{color:var(--teal)}
+.vaultActions{margin-top:12px}
+.vaultActions>b{width:76px;text-align:center;color:#ffdb88}
+.vaultActions button{flex:1;padding:0 3px}
+.vaultActions button:disabled{filter:grayscale(.75) brightness(.68)}
+.vaultActions button:enabled:last-child{color:#ffdc88;border-color:#c18c5a}
+#modal .vault p.note{margin:14px 0 0;text-align:center;word-break:keep-all}
+.vertical .vaultHead{padding-block:14px}
+.vertical .vaultActions{margin-top:16px}
+.vertical .vaultHead strong{font-size:30px}
+.tall .vaultHead{margin-block:24px}
+.tall .vaultActions,.tall .vaultHead,.tall #modal .vault p.note{font-size:24px}
+.tall .vaultActions>b{width:87px}
+.tall .vaultActions{margin-block:21px}

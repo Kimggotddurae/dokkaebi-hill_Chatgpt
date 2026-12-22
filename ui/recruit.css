@@ -57,9 +57,15 @@
 .drawBtns{gap:16px;margin:18px 0}
 .drawBtns .primary{height:56px;font-size:22px}
 .drawBtns .green:not(:only-child){width:65%}
-.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
-.rates>div{background:#201e32;padding:8px 14px;justify-content:space-between}
-.odds .primary{margin-top:22px}
+.drawLimit{color:var(--teal);text-align:center}
+#modal.odds .content{padding-block:16px;word-break:keep-all}
+.rates{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:14px 0}
+.rates>div{background:#201e32;padding:7px 14px;justify-content:space-between;white-space:nowrap}
+.rates .available{background:#18343d;box-shadow:inset 3px 0 #63cdad}
+.rates .available b{color:var(--teal)}
+.rates .locked{color:#c2b8d2}
+.rates .locked b{font-weight:normal}
+.odds .primary{margin-top:16px}
 .vertical .drawHeader .mini{height:52px;font-size:22px}
 .vertical .summonStage{height:308px}
 .vertical #drawMat{width:266px}

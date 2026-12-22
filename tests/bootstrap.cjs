@@ -6,7 +6,7 @@ global.localStorage={
   setItem(key,value){entries.set(key,String(value))},
   clear(){entries.clear()}
 }
-const systems=['journey','challenge','recruit','yut','run','village','battle','duel']
+const systems=['journey','challenge','recruit','yut','vault','run','village','battle','duel']
 require('../data/game.js')
 for(const key of systems)require('../systems/'+key+'.js')
 

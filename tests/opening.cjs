@@ -12,6 +12,7 @@ for(const day of ['','2026-04-05']){
   Run.save(s)
   assert.deepEqual(Run.load(day),s)
   const card=Recruit.draw(s)
+  assert.equal(card.grade,'F')
   assert.equal(s.party.length,1)
   assert.equal(s.party[0].id,card.id)
   assert.equal(s.party[0].grade,card.grade)
@@ -33,7 +34,9 @@ for(const [index,id] of Recruit.group.entries()){
   assert.equal(faces.filter(Boolean).length,2)
   patterns.add(faces.join())
   for(let k=0;k<1000;k++){
-    const card=Recruit.draw(Run.fresh(),values((k+.5)/1000,(index+.5)/6))
+    const s=Run.fresh()
+    s.stage=26 // 모든 등급이 열리는 첫 고개
+    const card=Recruit.draw(s,values((k+.5)/1000,(index+.5)/6))
     assert.equal(card.id,id)
     assert.equal(card.grade,Recruit.sample(k).id)
   }

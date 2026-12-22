@@ -1,12 +1,12 @@
-// 이름, 천분율 가중치, 등급색. 수치와 등급표는 동일한 데이터를 사용한다.
+// 이름, 기본 가중치, 등급색, 등장하는 첫 고개. 수치와 등급표는 동일한 데이터를 사용한다.
 window.Recruit=(()=>{
   const step=4.55
   const grades=[
-    ['X',1,'#ffcf4d'],['SSR',5,'#ff9870'],['SR',10,'#f69eda'],
-    ['S',20,'#cd9aff'],['R',34,'#8bbfff'],['A',50,'#6be8e1'],
-    ['B',80,'#88edaf'],['C',120,'#d2e597'],['D',170,'#f2d59a'],
-    ['E',220,'#ebc1a3'],['F',290,'#d4cbdc']
-  ].map(([id,weight,color],i,all)=>({id,weight,color,rank:all.length-1-i}))
+    ['X',1,'#ffcf4d',26],['SSR',5,'#ff9870',26],['SR',10,'#f69eda',26],
+    ['S',20,'#cd9aff',26],['R',34,'#8bbfff',22],['A',50,'#6be8e1',18],
+    ['B',80,'#88edaf',14],['C',120,'#d2e597',10],['D',170,'#f2d59a',6],
+    ['E',220,'#ebc1a3',2],['F',290,'#d4cbdc',1]
+  ].map(([id,weight,color,unlock],i,all)=>({id,weight,color,unlock,rank:all.length-1-i}))
   const detail=id=>grades.find(g=>g.id===id)||grades.at(-1)
   const at=rank=>grades[Math.max(0,grades.length-1-rank)]
   const scale=p=>step**detail(p.grade).rank
@@ -20,14 +20,23 @@ window.Recruit=(()=>{
   // 예전 세 명 출발 저장의 추가 영입은 그대로 허용한다.
   const firstReady=s=>s.stage===1&&s.lives===3&&s.party.length===1&&!s.freeDraw
   const cost=s=>firstReady(s)?Infinity:s.freeDraw?0:price
-  function sample(n){
-    for(const grade of grades)if((n-=grade.weight)<0)return grade
+  // 이번 고개에서 뽑을 수 있는 등급끼리만 기본 가중치를 나눠 가진다.
+  function pool(s){
+    const active=grades.filter(g=>s.stage>=g.unlock)
+    const total=active.reduce((sum,g)=>sum+g.weight,0)
+    const percent=g=>active.includes(g)?100*g.weight/total:0
+    return {active,total,percent,top:active[0]}
+  }
+  function sample(n,active=grades){
+    for(const grade of active)if((n-=grade.weight)<0)return grade
     throw new Error('동료 등급 가중치의 합을 확인하세요.')
   }
   function draw(s,rng=Challenge.rng(s,'draw')){
     const due=cost(s)
     if(s.gold<due)return null
-    const grade=sample(Math.floor(rng()*1000))
+    const {active,total}=pool(s)
+    // F만 나오는 첫 뽑기에도 난수를 두 번 사용해 오늘의 도전에서 동료 순서를 유지한다.
+    const grade=sample(Math.floor(rng()*total),active)
     const id=group[Math.floor(rng()*group.length)]
     let p=s.party.find(p=>p.id===id)
     const dup=!!p,previous=p?.grade
@@ -39,5 +48,5 @@ window.Recruit=(()=>{
     s.receipt={id,dup,grade:grade.id,previous,kept:p.grade}
     return s.receipt
   }
-  return {group,faces,firstReady,step,grades,at,detail,scale,price,cost,sample,draw}
+  return {group,faces,firstReady,step,grades,at,detail,scale,price,cost,pool,sample,draw}
 })()

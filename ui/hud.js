@@ -38,7 +38,7 @@ window.HUD=(()=>{
   }
   function update(g){
     const s=g.s,idle=g.mode==='ready',busy=g.mode==='toss',battling=g.mode==='battle'
-    $('gold').textContent=s.gold
+    $('gold').textContent=Journey.short(s.gold)
     $('lives').innerHTML=Array.from({length:3},(_,i)=>icon('heart',s.lives<=i?'spent':'')).join('')
     $('luck').textContent=Run.luck(s)
     const round=Journey.chapter(s.stage),tier=Journey.tier(s.stage)

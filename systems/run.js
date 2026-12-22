@@ -22,7 +22,7 @@ window.Run=(()=>{
   function fresh(day=''){
     const best=Challenge.best(day)
     // 처음에는 빈 원정대다. 첫 동료도 다른 동료처럼 무료 윷뽑기로 합류한다.
-    return {version:3,stage:1,lives:3,gold:120,luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
+    return {version:3,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
       throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
       day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
   }
@@ -30,12 +30,13 @@ window.Run=(()=>{
   function load(day=''){
     const s=Challenge.get(Challenge.key(day))
     if(s?.version===3&&s.day===day){
+      s.vault=Vault.restore(s.vault)
       s.best=Math.max(s.best,Challenge.best(day))
       return s
     }
     if(!day&&[1,2].includes(s?.version)){
       const {spins,board,locks,...progress}=s
-      const upgraded={...fresh(),...progress,version:3,gold:s.gold+([0,0,20,60][spins]||0),auto:false}
+      const upgraded={...fresh(),...progress,version:3,vault:Vault.empty(),gold:s.gold+([0,0,20,60][spins]||0),auto:false}
       for(const p of upgraded.party){
         p.grade=p.grade||'F'
         // 이전 화랑의 기본 체력은 154였다. 당시 체력 비율만 새 등급에 맞춰 옮긴다.
@@ -62,6 +63,7 @@ window.Run=(()=>{
   function finish(s,units,won){
     s.kill+=units.filter(u=>u.enemy&&u.hp<=0).length
     const gold=won?Journey.reward(s):0,promoted=[]
+    const interest=Vault.settle(s,won)
     s.gold+=gold
     for(const [i,p] of s.party.entries()){
       p.hp=Math.max(0,Math.ceil(units[i].hp))
@@ -79,7 +81,7 @@ window.Run=(()=>{
       s.stage++
       passed=Challenge.record(s)
     }
-    save(s);return {gold,promoted,passed}
+    save(s);return {gold,interest,promoted,passed}
   }
   return {fresh,save,load,level,health,power,luck,crit,grow,improve,names,recruit,available,stock,finish}
 })()

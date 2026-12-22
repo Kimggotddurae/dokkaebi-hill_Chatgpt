@@ -25,14 +25,18 @@ for(const [i,mask] of [15,0,15,15,3,1].entries()){
 assert.deepEqual(rows.Yut.map(x=>x[11]),[1,2,3,4,0,0])
 assert.deepEqual([2,3,4,5,6,7,8,9,10,12].map(i=>sum('Yut',i)),[6,3,3,1,1,1,0,3,1,1])
 assert.equal(sum('Economy',4),35)
+const first=Run.fresh()
+t.draw(first,Recruit.draw(first,next(0,.01)),0)
+s.stage=26
 for(const [x,y] of [[.001,.01],[0,.01],[.001,.99]]){
   let due=Recruit.cost(s),card=Recruit.draw(s,next(x,y))
   t.draw(s,card,due)
 }
 assert.deepEqual(rows.Gacha,[
-  ['무한',1,'화랑','SSR',1,1,0,1,1],
-  ['무한',1,'화랑','X',1,0,1,1,1],
-  ['무한',1,'궁수','SSR',1,0,1,0,0]
+  ['무한',1,'화랑','F',1,1,0,0,0],
+  ['무한',26,'화랑','SSR',1,1,0,1,1],
+  ['무한',26,'화랑','X',1,0,1,1,1],
+  ['무한',26,'궁수','SSR',1,0,1,0,0]
 ])
 assert.equal(sum('Economy',3),80)
 for(const [i,tab] of ['inn','hire','hire','forge','shop'].entries()){

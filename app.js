@@ -100,7 +100,7 @@
   function click(action,v){
     const s=g.s
     if(['toss','after'].includes(g.mode)&&!['sound','auto','speed'].includes(action))return
-    if(!['toss','start','sound','buy','draw'].includes(action))Sounds.play('button')
+    if(!['toss','start','sound','buy','vault','draw'].includes(action))Sounds.play('button')
     switch(action){
       case 'rules':YutUI.rules(s);break
       case 'help':Dialogs.help();break
@@ -160,8 +160,14 @@
         }
         break
       case 'buy':buy(v);break
+      case 'vault':{
+        if(g.mode!=='ready'||Dialogs.current!=='town'||$('modal').dataset.tab!=='vault')return
+        const msg=VaultUI.transfer(s,v)
+        if(msg){draw();town('vault',msg);Sounds.play('coin')}
+        break
+      }
       case 'lives':HUD.toast('목숨 '+s.lives+'개 남음 · 패배 시 하나를 잃고 전원 회복합니다.');break
-      case 'money':HUD.toast('엽전은 마을이나 동료 뽑기, 윷 추가 던지기에 쓸 수 있어요.');break
+      case 'money':HUD.toast('지갑 '+s.gold+'냥 · 객주 금고 '+s.vault.balance+'냥 · 마을에서 입출금할 수 있어요.');break
       case 'luck':HUD.toast('행운 '+Run.luck(s)+'% 확률로 윷가락 통일 · 치명타 '+Run.crit(s)+'%');break
       case 'hero':HeroUI.show(s,Number(v),g.mode==='battle'?g.b:null);break
       case 'relic':Dialogs.show('보유 유물','<div class="detail">'+icon(v)+'<div><h3>'+DB.relics[v][0]+'</h3><p>'+DB.relics[v][1]+'</p></div></div>','relic');break
@@ -169,7 +175,7 @@
       case 'take':if(s.draft.includes(v)){
         s.relics.push(v);s.draft=[];Run.save(s);Dialogs.close(true);Sounds.play('evolve');ready(DB.relics[v][0]+' 획득!');break
       }break
-      case 'reset':Dialogs.show('새 원정','<p>현재 모드의 동료와 엽전은 초기화돼요. 최고 기록을 남기고 다시 시작할까요?</p><div class="rowBtns">'+btn('close','취소','mini')+btn('new','처음부터','mini')+'</div>','reset');break
+      case 'reset':Dialogs.show('새 원정','<p>현재 모드의 동료와 엽전, 금고 잔액이 초기화돼요. 최고 기록을 남기고 다시 시작할까요?</p><div class="rowBtns">'+btn('close','취소','mini')+btn('new','처음부터','mini')+'</div>','reset');break
       case 'new':
         if(s.status==='lost')window.Stats?.event('retry',s)
         switchRun(s.day?Challenge.today():'',true);break
@@ -214,7 +220,7 @@
         const king=s.stage%10===0
         const overtook=won&&s.target>0&&s.stage===s.target+1
         const label=king?'도깨비왕 격파!':s.stage+'고개 돌파!'
-        HUD.notice(won?(overtook?'최고 기록 추월!':label):'원정대가 쓰러졌습니다',won?'경험치 +1　엽전 +'+Journey.reward(s)+'냥':'목숨 −1')
+        HUD.notice(won?(overtook?'최고 기록 추월!':label):'원정대가 쓰러졌습니다',won?'경험치 +1　엽전 +'+Journey.reward(s)+'냥'+VaultUI.receipt(Vault.next(s)):'목숨 −1')
         Sounds.play(won?(king||overtook?'final':'win'):'lose')
       }else if(g.mode==='after'&&g.timer>1.45){
         const won=g.b.done==='win'

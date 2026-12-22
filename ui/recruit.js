@@ -3,6 +3,7 @@ window.RecruitUI=(()=>{
   const tag=id=>id?'<strong style="color:'+Recruit.detail(id).color+'">'+id+'</strong>':''
   const rare=r=>['X','SSR','SR','S'].includes(r.grade)
   const price=s=>Recruit.firstReady(s)?'합류':Recruit.cost(s)?Recruit.cost(s)+'냥':'무료'
+  const limit=(s,top)=>s.stage+'고개 · '+(top.id==='F'?'F 등급만':top.id==='X'?'전 등급':top.id+' 등급까지')
   function tile(s,idle){
     const hint=!idle?'전투 준비 때 열려요':Recruit.firstReady(s)?'첫 동료 정보 보기':s.party.length?'동료를 만나러 가기':'첫 동료를 만나러 가기'
     return '<span class="summonArt">'+actor('hwarang')+actor('tiger')+'</span>'+
@@ -32,7 +33,8 @@ window.RecruitUI=(()=>{
   }
   function display(s,casting,anim=false){
     const r=casting?null:s.receipt
-    const header='<div class="drawHeader"><span>'+icon('coin')+s.gold+'냥</span>'+
+    const header='<div class="drawHeader"><span>'+icon('coin')+Journey.short(s.gold)+'냥</span>'+
+      '<b class="drawLimit">'+limit(s,Recruit.pool(s).top)+'</b>'+
       btn('rates','등급 확률','mini','',casting)+'</div>'
     const stage='<div class="summonStage '+(anim?'opening ':'')+(anim&&rare(r)?'lucky':'')+'">'+
       '<canvas id="drawMat" width="184" height="210" aria-hidden="true"></canvas>'+result(s,casting)+'</div>'
@@ -69,12 +71,20 @@ window.RecruitUI=(()=>{
     frame(start)
   }
   function rates(s){
-    const table=Recruit.grades.map(row=>'<div>'+tag(row.id)+'<b>'+row.weight/10+'%</b></div>').join('')
-    const n=Recruit.group.length,specific=Number((Recruit.detail('X').weight/10/n).toFixed(4))
+    const {percent,top}=Recruit.pool(s)
+    const fmt=n=>Number(n.toFixed(4))+'%'
+    const table=Recruit.grades.slice().reverse().map(row=>{
+      const odds=percent(row)
+      return '<div class="'+(odds?'available':'locked')+'">'+tag(row.id)+
+        (odds?'':'<small>잠김 · '+row.unlock+'고개부터</small>')+'<b>'+fmt(odds)+'</b></div>'
+    }).join('')
+    const n=Recruit.group.length,specific=percent(Recruit.detail('X'))/n
+    const note=specific?'특정 동료가 X로 나올 확률은 약 '+fmt(specific)+'예요.':'열린 등급의 가중치에 비례해 뽑아요.'
     Dialogs.show('동료 윷뽑기 · 등급 확률',
-      '<p>밝은 면 두 개의 위치에 따라 동료가 정해져요. 여섯 가지 배치의 확률은 각각 1/'+n+'이에요. 등급은 따로 뽑아요.</p>'+
+      '<h3 class="drawLimit">'+limit(s,top)+'</h3>'+
+      '<p>밝은 두 면의 위치로 동료가 정해져요. 동료마다 확률은 1/'+n+'이고, 등급은 따로 뽑아요.</p>'+
       '<div class="rates">'+table+'</div><p>등급이 한 단계 높으면 기본 체력과 공격력이 '+Recruit.step+'배예요. X는 Expert 등급이에요.</p>'+
-      '<p class="note">특정 동료가 X로 나올 확률은 약 '+specific+'%예요. 매번 독립 추첨하며 행운 보정과 확정 횟수는 없어요. 동료와 등급은 이번 원정 동안 유지돼요.</p>'+
+      '<p class="note">'+note+' 매번 독립 추첨하며 행운 보정과 확정 횟수는 없어요. 표시 확률은 반올림했어요.</p>'+
       btn('close','윷뽑기로 돌아가기','primary green'),'odds',true,()=>show(s))
   }
   return {tag,tile,show,cast,rates}
