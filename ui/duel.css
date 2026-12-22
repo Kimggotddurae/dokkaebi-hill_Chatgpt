@@ -1,0 +1,32 @@
+.duel .content{padding-block:6px 14px}
+.gradeSelect button{flex:none}
+.gradeSelect h3{flex:1;text-align:center}
+.gradeSelect button:disabled{opacity:.35}
+.duelArena{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;position:relative;overflow:hidden;background:#344358;border:3px solid #ae784d;margin-top:5px;padding:46px 6px 10px}
+.duelScenery{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.duelSide,.versus{position:relative}
+.versus{align-self:center;justify-self:center;background:#2b1e33;color:var(--gold);border:2px solid #ffdc85;box-shadow:0 0 0 3px #271729;padding:1px 8px;margin-bottom:46px;font-size:22px}
+.duelTeam,.duelStats{display:flex;justify-content:center;align-items:center}
+.duelTeam{gap:9px}
+.fighter{position:relative;width:112px}
+.fighter b{position:absolute;left:0;top:0;background:#17152d;min-width:24px;text-align:center;line-height:24px;font-size:18px;padding:1px 4px;box-shadow:0 0 0 2px #ae805b}
+.fighter>i{display:block;width:100%}
+.fighter canvas{width:100%;filter:drop-shadow(0 4px #331d2f66)}
+.fighter .hp{width:86%;height:10px;margin:auto}
+.rival .fighter canvas{transform:scaleX(-1)}
+.rival .fighter .hp em{background:#fe7465;box-shadow:inset 0 -2px #ca473d}
+.fighter.defeated{opacity:.35}
+.duelStats{font-weight:bold;width:max-content;margin:12px auto 1px;gap:6px;padding:3px 13px;background:#21192eee;box-shadow:0 0 0 2px #bc905f}
+.duelStats canvas{width:25px}
+.duelStats span+*{margin-left:9px}
+#score{font-size:20px;text-align:center;color:var(--gold);padding:9px 0;background:#1d1b30}
+.duels .mini.active{background:#21675e;border-color:#7cd2ae;color:#eeffde;box-shadow:inset 0 3px #56aa82,inset 0 -3px #173e47,0 3px 0 2px #151324}
+.duel p b{color:var(--teal)}
+.vertical .gradeSelect h3,.vertical #score{font-size:23px}
+.vertical .duelStats canvas{width:31px}
+.vertical .fighter b{font-size:21px}
+.vertical .fighter{width:128px}
+.tall .duel .content{padding-block:22px}
+.tall .duelArena{padding-block:72px 20px}
+.tall .duelStats,.tall #score{font-size:26px}
+.tall .duel .rowBtns{padding-block:20px}

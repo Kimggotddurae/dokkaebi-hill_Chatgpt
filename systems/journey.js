@@ -5,24 +5,20 @@ window.Journey=(()=>{
   const tier=stage=>1+Math.floor((stage-1)/5)
   const town=n=>n<=5?names[n-1]:'신선계 '+(n-4)+'천'
   const nextBoss=stage=>10*Math.ceil(stage/10)
-  // 첫 동료 한 명으로 출발한다. 첫 뽑기가 F이고 다음 동료가 중복이어도
-  // 두 고개는 넘을 수 있게 한다. 첫 보스부터는 원래 편성과 성장 곡선을 쓴다.
-  const opening=[
-    {foes:'imp slime',strength:.5},
-    {foes:'slime ghost',strength:.95},
-    {foes:'imp ghost boar',strength:1.95},
-    {foes:'imp ghost imp slime',strength:3.8}
-  ]
+  // 첫 네 고개에는 별도 적 편성을 사용한다. 11고개부터는 반복하지 않는다.
+  const opening=['imp slime','slime ghost','imp ghost boar','imp ghost imp slime']
   function wave(stage){
     const usual=DB.waves[chapter(stage)-1]
-    return opening[stage-1]?[usual[0],opening[stage-1].foes]:usual
+    return opening[stage-1]?[usual[0],opening[stage-1]]:usual
   }
   const reward=s=>40+Math.min(s.stage,60)*2+(s.relics.includes('bag')?35:0)+(s.stage%5===0?45:0)
-  // 초중반에는 등급 상승에 맞춰 성장한다. 이후에는 무한히 커지는 지수 대신 다항식으로 이어간다.
+  // 첫 두 고개는 F 동료 한 명으로 돌파할 수 있게 유지한다.
+  // 이후 등급 차이가 35%인 원정에서 검증한 곡선을 체력과 공격력에 함께 쓴다.
   function strength(stage){
-    const k=stage-1
-    if(opening[k])return opening[k].strength
-    return (1+.22*k)**1.38*1.32**Math.min(k,48)*(1+Math.max(0,k-48)/10)**1.6
+    if(stage===1)return .5
+    if(stage===2)return .95
+    const k=stage-2
+    return (1+.25*k)*(1+.033*k)**2
   }
   function foe(stage,id){
     const [name,base,power,cd,range,speed]=DB.foes[id]

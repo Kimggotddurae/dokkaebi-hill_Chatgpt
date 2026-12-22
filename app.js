@@ -150,7 +150,7 @@
       case 'challenge':ChallengeUI.show(g);break
       case 'duel':{
         const [rank,count]=v.split(',').map(Number)
-        ChallengeUI.duel(rank,count);break
+        DuelUI.show(rank,count);break
       }
       case 'switch':switchRun(v==='daily'?Challenge.today():'');break
       case 'town':town(v||'inn');break

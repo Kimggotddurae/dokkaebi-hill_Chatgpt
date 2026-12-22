@@ -60,39 +60,44 @@ for(const stage of Object.values(unlock)){
 }
 console.log('고개별 등급 개방·가중치·확률표·유료 추가 뽑기·이전 등급 유지·도전 난수 통과')
 
-// 저장 버전 3에서 배율을 기록하기 전의 원정도 비율만 한 번 변환한다.
-for(const day of ['','2026-12-22']){
-  for(const {id:grade,rank} of Recruit.grades){
-    for(const ratio of [0,.01,.43,1]){
-      const state=Run.fresh(day)
-      state.stage=14
-      state.armor=2
-      state.gold=987
-      state.vault.balance=330
-      const member=Run.recruit(state,'archer',grade)
-      const lv=Run.level(member)
-      const prev=Math.round(DB.heroes.archer[2]*(1+.17*(lv-1)+.14)*4.55**rank*1.5)
-      member.hp=Math.round(prev*ratio)
-      delete state.gradeStep
-      Run.save(state)
-      const migrated=Run.load(day)
-      const p=migrated.party[0]
-      assert.equal(p.grade,grade)
-      assert.equal(p.xp,member.xp)
-      assert.equal(migrated.gradeStep,Recruit.step)
-      assert.equal(migrated.gold,987)
-      assert.equal(migrated.vault.balance,330)
-      assert.equal(p.hp,Math.round(Run.health(p)*member.hp/prev))
-      assert(p.hp>=0&&p.hp<=Run.health(p))
-      Run.save(migrated)
-      assert.deepEqual(Run.load(day),migrated)
+// T006(배율 필드 없음)과 T007 저장의 부상 비율은 처음 한 번만 변환한다.
+assert.equal(Recruit.step,1.35)
+assert.equal(Recruit.increase,35)
+for(const previousStep of [undefined,4.48]){
+  for(const day of ['','2026-12-22']){
+    for(const {id:grade,rank} of Recruit.grades){
+      for(const ratio of [0,.00001,.01,.43,1]){
+        const state=Run.fresh(day)
+        state.stage=14
+        state.armor=2
+        state.gold=987
+        state.vault.balance=330
+        const member=Run.recruit(state,'archer',grade)
+        const lv=Run.level(member)
+        const prev=Math.round(DB.heroes.archer[2]*(1+.17*(lv-1)+.14)*(previousStep??4.55)**rank*1.5)
+        member.hp=ratio===0?0:Math.max(1,Math.round(prev*ratio))
+        state.gradeStep=previousStep
+        Run.save(state)
+        const migrated=Run.load(day)
+        const p=migrated.party[0]
+        assert.equal(p.grade,grade)
+        assert.equal(p.xp,member.xp)
+        assert.equal(migrated.gradeStep,Recruit.step)
+        assert.equal(migrated.gold,987)
+        assert.equal(migrated.vault.balance,330)
+        assert.equal(p.hp,ratio===0?0:Math.max(1,Math.round(Run.health(p)*member.hp/prev)))
+        assert(p.hp>=0&&p.hp<=Run.health(p))
+        Run.save(migrated)
+        assert.deepEqual(Run.load(day),migrated)
+      }
     }
   }
 }
 const plain=Run.fresh()
+const expectedPower={F:16,E:22,D:29,C:39,B:53,A:72,R:97,S:131,SR:177,SSR:238,X:322}
 for(const {id:grade,rank} of Recruit.grades){
   const p={grade,id:'archer',xp:0}
-  assert.equal(Run.power(plain,p),Math.round(16*Recruit.step**rank))
+  assert.equal(Run.power(plain,p),expectedPower[grade])
   assert.equal(Run.health(p),Math.round(112*Recruit.step**rank))
 }
 console.log('모든 등급의 기존 부상 비율, 재저장, 공격력·체력 배율 통과')

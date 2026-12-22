@@ -1,7 +1,8 @@
 // 이름, 기본 가중치, 등급색, 등장하는 첫 고개. 수치와 등급표는 동일한 데이터를 사용한다.
 window.Recruit=(()=>{
-  // 인접 등급 10쌍 모두 화랑 5명이 지고 6명이 이기는 범위에서 조정한다.
-  const step=4.48
+  // 반올림은 레벨·장비를 합친 최종 능력치에서 한 번만 한다.
+  const increase=35
+  const step=1+increase/100
   const grades=[
     ['X',1,'#ffcf4d',26],['SSR',5,'#ff9870',26],['SR',10,'#f69eda',26],
     ['S',20,'#cd9aff',26],['R',34,'#8bbfff',22],['A',50,'#6be8e1',18],
@@ -49,5 +50,5 @@ window.Recruit=(()=>{
     s.receipt={id,dup,grade:grade.id,previous,kept:p.grade}
     return s.receipt
   }
-  return {group,faces,firstReady,step,grades,at,detail,scale,price,cost,pool,sample,draw}
+  return {group,faces,firstReady,increase,step,grades,at,detail,scale,price,cost,pool,sample,draw}
 })()

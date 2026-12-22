@@ -132,11 +132,26 @@ assert.equal(Challenge.best(day),1)
 assert.equal(Challenge.best(tomorrow),0)
 assert.equal(Challenge.best(''),10)
 
-// 각 등급에서 동일 레벨 화랑 5명은 패배, 6명은 1명만 생존한다.
+// 초반 보호 구간과 새 곡선의 경계, 전장 반복 후의 성장을 확인한다.
+for(const [stage,expected] of [[1,.5],[2,.95],[3,1.33386125],[10,4.793088],[26,22.478848]]){
+  assert(Math.abs(Journey.strength(stage)-expected)<1e-8,'적 성장 수치 '+stage)
+}
+for(let i=1;i<=500;i++)assert(Journey.strength(i+1)>Journey.strength(i))
+
+// 각 등급에서 동일 레벨 화랑 한 명은 패배, 두 명은 한 명이 생존해 이긴다.
 for(let i=0;i<Recruit.grades.length-1;i++){
-  assert(!Duel.simulate(i,5).win)
-  const trial=Duel.simulate(i,6)
+  const solo=Duel.simulate(i,1)
+  assert(!solo.win)
+  assert(solo.frames.at(-1).boss>0)
+  assert.equal(solo.frames.at(-1).troop[0],0)
+  const trial=Duel.simulate(i,2)
   assert(trial.win)
+  assert.equal(trial.frames.at(-1).boss,0)
+  const p=grade=>({id:'hwarang',grade,xp:0})
+  assert.equal(trial.lowPower,Run.power(Run.fresh(),p(trial.low)))
+  assert.equal(trial.highPower,Run.power(Run.fresh(),p(trial.high)))
+  assert.equal(trial.frames[0].boss,Run.health(p(trial.high)))
+  assert.deepEqual(trial.frames[0].troop,Array(2).fill(Run.health(p(trial.low))))
   assert.equal(trial.frames.at(-1).troop.filter(v=>v>0).length,1)
 }
 console.log('마을과 강화, 35고개 진행, 기록 추월, 저장 변환, 일일 도전 재현, 대련 20건 통과')

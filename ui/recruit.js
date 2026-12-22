@@ -83,7 +83,7 @@ window.RecruitUI=(()=>{
     Dialogs.show('동료 윷뽑기 · 등급 확률',
       '<h3 class="drawLimit">'+limit(s,top)+'</h3>'+
       '<p>밝은 두 면의 위치로 동료가 정해져요. 동료마다 확률은 1/'+n+'이고, 등급은 따로 뽑아요.</p>'+
-      '<div class="rates">'+table+'</div><p>등급이 한 단계 높으면 기본 체력과 공격력이 '+Recruit.step+'배예요. X는 Expert 등급이에요.</p>'+
+      '<div class="rates">'+table+'</div><p>등급마다 기본 체력과 공격력이 '+Recruit.increase+'%씩 올라요. X는 Expert 등급이에요.</p>'+
       '<p class="note">'+note+' 매번 독립 추첨하며 행운 보정과 확정 횟수는 없어요. 표시 확률은 반올림했어요.</p>'+
       btn('close','윷뽑기로 돌아가기','primary green'),'odds',true,()=>show(s))
   }

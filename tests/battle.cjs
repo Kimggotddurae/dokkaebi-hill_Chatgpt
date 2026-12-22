@@ -27,6 +27,22 @@ for(let i=0;i<3;i++){
 }
 assert.equal(lost.status,'lost')
 
+// 고용과 승급으로 보스를 강타 전에 쓰러뜨릴 수도 있다.
+// 별도의 고정 편성으로 실제 공격 대기와 강타 발동을 두 보스 모두 검증한다.
+for(const [stage,id] of [[10,'king'],[15,'boar']]){
+  const s=Run.fresh('2026-12-22')
+  s.stage=stage
+  s.relics=[]
+  for(const hero of ['hwarang','dosa','mudang'])Run.recruit(s,hero,'F')
+  const events=[]
+  const battle=new Battle(s,{},(type,{u})=>{
+    if(u.enemy&&u.boss&&u.id===id)events.push(type)
+  })
+  while(!battle.done&&battle.time<66)battle.tick(1/60)
+  assert(battle.done)
+  assert(events.includes('slam'),id+' 보스 강타 미발동')
+  assert(events.includes('sweep')&&events.indexOf('sweep')<events.indexOf('slam'))
+}
 const heroes=new Set(),bosses=new Set()
 const runs=8,limit=50
 let battles=0,cleared=0
@@ -51,7 +67,7 @@ for(let k=0;k<runs;k++){
 
     const b=new Battle(s,Yut.commit(s),(type,{u})=>{
       if(type==='skill'&&!u.enemy)heroes.add(u.id)
-      if(type==='slam'&&u.enemy&&u.boss)bosses.add(u.id)
+      if(type==='hit'&&u.enemy&&u.boss)bosses.add(u.id)
     })
     assert.equal(new Set(b.units.map(u=>u.i)).size,b.units.length)
     while(!b.done&&b.time<66)b.tick(1/60)
@@ -78,5 +94,5 @@ for(let k=0;k<runs;k++){
 Math.random=savedRandom
 assert(cleared>=11,'10고개를 넘은 후 11고개도 이겨야 합니다.')
 for(const id of Object.keys(DB.heroes))assert(heroes.has(id),id+' 기술 미발동')
-for(const id of ['boar','king'])assert(bosses.has(id),id+' 보스 강타 미발동')
+for(const id of ['boar','king'])assert(bosses.has(id),id+' 원정 중 보스 공격 미발동')
 console.log('자동전투 통과',{runs,battles,cleared,heroes:[...heroes],bosses:[...bosses]})

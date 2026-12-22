@@ -20,7 +20,7 @@ window.Duel=(()=>{
       b.damage(boss,lead,boss.power,false)
       snapshot()
     }
-    return {frames,low,high,win:!boss.hp&&allies.some(a=>a.hp>0)}
+    return {frames,low,high,lowPower:allies[0].power,highPower:boss.power,win:!boss.hp&&allies.some(a=>a.hp>0)}
   }
   return {simulate}
 })()

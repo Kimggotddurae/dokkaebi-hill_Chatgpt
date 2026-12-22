@@ -32,7 +32,7 @@
 #game .summonStage{gap:18px}
 #game .rates small{font-size:14px}
 #game.vertical .rates small{font-size:18px}
-.challengeHead,.dailyGift,.bestGrid,.duelArena,.duelTeam{display:flex;align-items:center}
+.challengeHead,.dailyGift,.bestGrid{display:flex;align-items:center}
 .challengeHead,.dailyGift{gap:20px}
 .challengeHead canvas,.dailyGift canvas{width:66px}
 .challengeHead span{color:#dbcdbf;font-size:17px}
@@ -46,17 +46,3 @@
 #modal.challenge .rowBtns>*{font-size:18px}
 .vertical #modal .dailyGift p,.vertical .challengeHead span{font-size:21px}
 .tall #modal.challenge .rowBtns>*{font-size:23px}
-.gradeSelect button{flex:none}
-.gradeSelect h3{flex:1;text-align:center}
-.gradeSelect button:disabled{opacity:.35}
-.duelArena{background:linear-gradient(#344358,#29374b 48%,#325555 48%,#1e3437);border:3px solid #97674a;justify-content:space-around;padding:14px 12px;min-height:213px}
-.duelTeam{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
-.fighter{text-align:center;position:relative}
-.fighter b{position:absolute;left:-3px;top:0;background:#17152d;color:white;min-width:20px;line-height:22px;font-size:14px;padding:1px 3px}
-.fighter canvas{width:67px}
-.fighter .hp{width:84%;margin:auto}
-.duelArena>.fighter canvas{width:112px;transform:scaleX(-1)}
-.duelArena>.fighter .hp em{background:#f66668;box-shadow:inset 0 -2px #ca473d}
-.fighter.defeated{opacity:.25}
-#score{font-size:20px;text-align:center;color:var(--gold);padding:9px 0;background:#1d1b30}
-.vertical .gradeSelect h3,.vertical #score{font-size:23px}
