@@ -22,7 +22,7 @@
 #game.tall #challenge{height:60px;font-size:22px}
 .tall #challenge small{font-size:18px}
 .tall #challenge canvas{width:33px}
-.tall #boss{top:84px}
+.tall #boss{top:78px}
 .vertical #boss>div{width:154px}
 .vertical #stage{padding-inline:24px}
 .vertical #trail{font-size:17px}

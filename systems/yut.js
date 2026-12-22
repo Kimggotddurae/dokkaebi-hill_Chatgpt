@@ -39,6 +39,17 @@ window.Yut=(()=>{
     bonus.heal=Math.min(100,bonus.heal)
     return bonus
   }
+  // 윷이 공중에 있을 때는 이전까지 공개된 보상만 보여 준다.
+  // 직전 합계와 비교해 회복 상한에 걸린 경우에도 실제로 늘어난 수치를 돌려준다.
+  function summary(s,rolling=false){
+    const rows=rolling?s.throws.slice(0,-1):s.throws
+    const n=rows.length
+    const total=rewards({throws:rows})
+    const latest=n?result(rows[n-1]):null
+    const previous=rewards({throws:rows.slice(0,-1)})
+    const gain=latest?total[latest.reward]-previous[latest.reward]:0
+    return {n,total,latest,gain}
+  }
   function commit(s){
     const bonus=rewards(s)
     s.gold+=bonus.gold
@@ -48,5 +59,5 @@ window.Yut=(()=>{
     }
     return bonus
   }
-  return {table,order,price,describe,result,last,cost,odds,toss,rewards,commit}
+  return {table,order,price,describe,result,last,cost,odds,toss,rewards,summary,commit}
 })()

@@ -65,7 +65,6 @@
       }
     }
     draw()
-    if(s.throws.length>1)HUD.notice('윷점 '+s.throws.length+'회 누적!',s.throws.map(t=>Yut.result(t).name).join(' → '))
   }
   function togglePause(){
     if(['after','toss'].includes(g.mode))return HUD.toast('잠시만 기다려 주세요.')
