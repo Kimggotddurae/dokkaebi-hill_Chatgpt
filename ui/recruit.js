@@ -57,9 +57,10 @@ window.RecruitUI=(()=>{
     const ctx=display(s,true)
     const faces=Recruit.faces(card.id)
     const start=performance.now()
-    Sounds.play('toss')
+    const duration=opt.reduce?ThrowTiming.shortRecruit:ThrowTiming.recruit
+    Sounds.play('toss',{duration,reduce:opt.reduce})
     function frame(now){
-      const p=Math.max(0,Math.min(1,(now-start)/(opt.reduce?450:980)))
+      const p=Math.max(0,Math.min(1,(now-start)/(duration*1000)))
       paintYut(ctx,p<(opt.reduce ? .86 : .32)?[false,false,false,false]:faces,p,opt)
       if(p<1)return requestAnimationFrame(frame)
       Sounds.play(rare(card)?'jackpot':'evolve')

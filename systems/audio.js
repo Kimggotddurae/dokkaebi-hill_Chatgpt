@@ -79,7 +79,7 @@ window.Sounds = (() => {
     osc.stop(t+duration+.005)
   }
 
-  function noise(bus, t, duration, vol, freq, end=freq, rise=.003) {
+  function noise(bus, t, duration, vol, freq, end=freq, rise=.003, offset=Math.random()*.5) {
     const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter()
     src.buffer = air
     filter.type = 'bandpass'
@@ -88,7 +88,7 @@ window.Sounds = (() => {
     filter.frequency.exponentialRampToValueAtTime(end,t+duration*.8)
     src.connect(filter)
     filter.connect(envelope(bus,t,duration,vol,rise))
-    src.start(t,Math.random()*.5)
+    src.start(t,offset)
     src.stop(t+duration+.005)
   }
 
@@ -170,8 +170,32 @@ window.Sounds = (() => {
     tone(fx,t,.18,v*.31,hz(n)*2.02)
   }
 
+  function toss(t,{duration=window.ThrowTiming.battle,reduce=false}={}) {
+    // 윷점과 영입에서 같은 회전·착지 비율을 쓴다. 소리마다 바람 샘플의 다른 구간을
+    // 지정해 던지는 순간 게임의 난수를 더 쓰지 않는다.
+    if(reduce){
+      tone(fx,t+duration*.86,.072,.098,710,456,'triangle')
+      return
+    }
+    const {swishes,landings,rebound}=window.ThrowTiming
+    for(const [i,phase] of swishes.entries()){
+      const at=t+phase*duration
+      // 위로 갈수록 밝아지는 짧은 바람과, 조금 늦게 지나가는 낮은 바람.
+      noise(fx,at,.15*duration,.20+i*.026,2480+i*570,535,.043,i*.22)
+      noise(fx,at+.012,.14*duration,.138,930+i*90,215,.031,.17+i*.23)
+    }
+    for(const [i,phase] of landings.entries()){
+      const at=t+phase*duration, pitch=[660,825,730,920][i]
+      // 나무가 부딪히는 첫 소리, 높은 배음, 한 번 튀고 닿는 작은 소리.
+      tone(fx,at,.095,.168,pitch,pitch*.62,'triangle')
+      tone(fx,at,.045,.057,pitch*2.4,pitch*2.06)
+      noise(fx,at,.054,.135,1850,465,.002,.08+.16*i)
+      tone(fx,at+rebound*duration,.043,.046,pitch*1.12,pitch*.72,'triangle')
+    }
+  }
+
   const throttle = {hit:.068, crit:.10, magic:.14, death:.12, heal:.20, slam:.22, dash:.12, coin:.08}
-  function play(id) {
+  function play(id,options) {
     if(!ctx||!fxOn||sleeping||!fx) return
     const t=ctx.currentTime+.006
     if(t-played[id] < (throttle[id]||.026)) return
@@ -181,15 +205,7 @@ window.Sounds = (() => {
     }
     switch(id) {
       case 'button': tone(fx,t,.09,.126,640,421);break
-      case 'toss':
-        noise(fx,t,.275,.112,392,1700,.045)
-        for(const [i,delay] of [.47,.545,.61,.675].entries()){
-          const pitch=[720,590,840,690][i]*(.94+.12*Math.random())
-          tone(fx,t+delay,.093,.164,pitch,pitch*.58,'triangle')
-          noise(fx,t+delay,.059,.113,1320,330)
-          tone(fx,t+delay+.065,.053,.078,pitch*1.12,pitch*.72,'triangle')
-        }
-        break
+      case 'toss': toss(t,options);break
       case 'pair': flourish([69,74]);chime(t+.09,78,.074);break
       case 'combo':
         drum(fx,t,.16);drum(fx,t+.1,.09,true)

@@ -1,13 +1,7 @@
 // 144×126 윷판을 캔버스 아래 중앙에 놓는다. 위쪽 투명 여백만큼 높이 던질 수 있다.
 (() => {
-  const W = 144, H = 126, TAU = Math.PI * 2;
-  const placement = [
-    // 착지 좌표와 각도, 최고 높이, 좌우 벌어짐, 출발 시점, 회전 방향
-    {x:37,  y:64, angle:14,  peak:54, spread:-22, launch:.055, spin: 1},
-    {x:61,  y:52, angle:5,   peak:74, spread: -9, launch:.072, spin:-1},
-    {x:84,  y:72, angle:-10, peak:63, spread:  8, launch:.075, spin: 1},
-    {x:107, y:58, angle:-20, peak:72, spread: 21, launch:.110, spin:-1}
-  ];
+  const W=144, H=126;
+  const {motion,placement}=ThrowTiming;
   function canvas(w,h) {
     const c=document.createElement('canvas'); c.width=w; c.height=h;
     return c.getContext('2d');
@@ -150,48 +144,41 @@
     g.fillRect(0,0,thickness,length);
     return g.canvas;
   }
-  let mat, sticks, silhouette;
-  const unit=t=>Math.max(0,Math.min(1,t));
-  const parabola=t=>4*t*(1-t);
-  function motion(i,p,space,reduce) {
-    const {x,y,angle,peak,spread,launch,spin}=placement[i];
-    const tilt=angle*Math.PI/180;
-    // 동작 줄이기에서는 회전과 반동 없이 작게만 떠올리고, 결과는 착지할 때 보여 준다.
-    if(reduce) {
-      const arc=parabola(unit((p-launch)/.73));
-      return {x,y:y-Math.round(6*arc),groundX:x,angle:tilt,width:1,height:1,air:arc*.12};
+  // 양쪽 면마다 정면 도트 1장과 좌우 옆면 3장씩, 모두 14장을 미리 찍는다.
+  const sideColors=['#582139','#963335','#bd6336','#e58c43','#ffbc5f','#ffe599','#fff6d2']
+  function sideFrame(source,offset){
+    if(!offset)return source
+    const g=canvas(thickness,length),edge=Math.abs(offset)*2,side=offset<0?1:-1
+    const left=side===1?0:edge
+    g.imageSmoothingEnabled=false
+    g.drawImage(source,left,0,thickness-edge,length)
+    for(let j=0;j<edge;j++){
+      const x=side===1?thickness-edge+j:edge-1-j
+      for(let y=0;y<length;y++){
+        const d=Math.min(y,length-1-y)
+        if(d<1||d<=j/3)continue
+        const shade=1+Math.round(3*(1-j/edge))
+        g.fillStyle=j===edge-1||d===1?ink:d<9?
+          (y<10?['#902440','#ff7b51'][j%2]:['#293260','#4288c3'][j%2]):
+          sideColors[shade+(j===1?2:0)]
+        g.fillRect(x,y,1,1)
+      }
     }
-    // 등가속도 낙하. 더 높게 던진 가락일수록 비행 시간이 길다.
-    const duration=.69*Math.sqrt(peak/77);
-    const flight=unit((p-launch)/duration);
-    const landed=p-launch-duration;
-    const air=parabola(flight);
-    const rebound=parabola(unit(landed/.155));
-    const settle=parabola(unit((landed-.155)/.056));
-    const dip=parabola(unit(p/launch));
-    const limit=Math.min(peak,y+space.top-39);
-    const lift=Math.round(air*limit+rebound*6+settle-4*dip);
-    const dx=spread*air*(.38+.62*unit(space.side/20));
-    // 기울어진 축을 중심으로 공중제비를 돌 때 끝점이 화면에 타원을 그린다.
-    const turn=flight===1?0:TAU*flight;
-    const horizontal=.43*spin*Math.sin(turn),vertical=Math.cos(turn);
-    const flip=Math.cos(turn*(i%2?2:3));
-    const size=1+.18*air;
-    return {
-      x:Math.round(x+dx), y:y-lift, groundX:Math.round(x+dx*.39),
-      angle:tilt+Math.atan2(horizontal,vertical)+spin*(air*.18+rebound*.075),
-      width:size*(.61+.39*Math.abs(flip)),
-      height:size*Math.hypot(horizontal,vertical), turned:flip*vertical<0,
-      air, landed
-    }
+    // 회전 방향을 읽을 수 있게 좁은 반사광을 다른 위치에 찍는다.
+    const x=8+offset*2
+    g.fillStyle='#fff4b6'
+    g.fillRect(x,11+edge,1,7);g.fillRect(x,37-edge,1,4)
+    return g.canvas
   }
-  // 청실과 홍실의 궤적. 프레임 속도에 관계없이 직전 약 65ms를 그린다.
+  let mat, silhouette, rolls;
+  const parabola=t=>4*t*(1-t);
+  // 청실과 홍실의 궤적. 프레임 속도에 관계없이 직전 약 30ms를 그린다.
   function trails(ctx,p,space){
     for(let i=0;i<4;i++){
       for(let j=15;j>0;j--){
-        const m=motion(i,p-.005*j,space,false);
+        const m=motion(i,p-.0023*j,space,false);
         if(m.air<.13)continue;
-        ctx.globalAlpha=(16-j)*.060;
+        ctx.globalAlpha=(16-j)*.053;
         for(const d of [-1,1]){
           const x=Math.round(m.x-d*25*Math.sin(m.angle)*m.height);
           const y=Math.round(m.y+d*25*Math.cos(m.angle)*m.height);
@@ -203,17 +190,33 @@
     }
     ctx.globalAlpha=1;
   }
-  function impacts(ctx,layout){
+  // 이륙할 때 당겨지는 금실과 네 가락이 각각 바닥에 닿을 때 튀는 별.
+  function accents(ctx,layout,p){
     layout.forEach(({x,landed},i)=>{
-      if(landed<0||landed>=.18)return;
-      const frame=landed/.18, y=placement[i].y;
-      const dist=Math.round(10+frame*14);
-      const size=frame<.6?2:1;
-      for(const dx of [-1,1]){
+      const stick=placement[i];
+      const lift=(p-stick.launch)/.15;
+      if(lift>0&&lift<1){
+        const len=Math.round(parabola(lift)*14);
+        for(const sign of [-1,1]){
+          ctx.fillStyle=sign===1?gold:ivory;
+          const edge=stick.x+sign*8;
+          const top=stick.y+17-Math.round(lift*36);
+          ctx.fillRect(edge,top,1,len);
+          ctx.fillRect(edge+sign*3,top+len+1,2,2);
+        }
+      }
+      if(landed<0||landed>=.15)return;
+      const t=landed/.15;
+      const r=Math.round(4*(1-t));
+      for(const sign of [-1,1]){
+        const u=x+sign*Math.round(11+13*t);
+        const v=stick.y+9-Math.round(parabola(t)*11);
         ctx.fillStyle=gold;
-        ctx.fillRect(x+dx*dist,y+8-Math.round(parabola(frame)*9),size,size);
+        ctx.fillRect(u-r,v,2*r+1,1);
+        ctx.fillRect(u,v-r,1,2*r+1);
         ctx.fillStyle=ivory;
-        ctx.fillRect(x+dx*(dist-3),y+13,1,1);
+        ctx.fillRect(u,v,1,1);
+        ctx.fillRect(u+sign*5,v+5,1,1);
       }
     });
   }
@@ -228,13 +231,15 @@
     ctx.rotate(angle);
     const scale=shadow?1-.36*air:1;
     ctx.scale(width*scale,height*scale);
-    ctx.drawImage(shadow?silhouette:sticks[Number(Boolean(face)!==Boolean(turned))],-thickness/2,-length/2);
+    const row=Number(Boolean(face)!==Boolean(turned))
+    ctx.drawImage(shadow?silhouette:rolls[row][3+(m.faceStep||0)],-thickness/2,-length/2);
     ctx.restore();
   }
   window.paintYut=function paintYut(ctx,faces=[true,false,false,true],p=1,opt={}){
     if(!mat) {
       mat=makeMat();
-      sticks=[makeStick(false),makeStick(true)];
+      const sticks=[makeStick(false),makeStick(true)];
+      rolls=sticks.map(sprite=>Array.from({length:7},(_,i)=>sideFrame(sprite,i-3)));
       silhouette=makeShadow(sticks[1]);
     }
     const {width,height}=ctx.canvas;
@@ -247,8 +252,17 @@
     const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce));
     layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
     if(!opt.reduce&&opt.fx?.particles!==false&&p>0&&p<1){
+      // 2장의 짧은 잔상. 동작 줄이기와 파편 설정을 그대로 따른다.
+      layout.forEach((m,i)=>{
+        if(m.air<.25)return
+        for(const [delay,alpha] of [[.031,.13],[.016,.26]]){
+          ctx.globalAlpha=alpha*m.air
+          draw(ctx,motion(i,p-delay,space,false),i,faces[i],false)
+        }
+      })
+      ctx.globalAlpha=1
       trails(ctx,p,space);
-      impacts(ctx,layout);
+      accents(ctx,layout,p);
     }
     layout.forEach((m,i)=>draw(ctx,m,i,faces[i],false));
     if(opt.reduce&&p>0&&p<1) {

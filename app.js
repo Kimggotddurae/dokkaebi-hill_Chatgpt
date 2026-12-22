@@ -28,7 +28,7 @@
     window.Stats?.event('toss',g.s,!go,due)
     Run.save(g.s)
     g.mode='toss';g.timer=0;g.go=go;draw()
-    Sounds.play('toss')
+    Sounds.play('toss',{duration:ThrowTiming.battle,reduce:opt.reduce})
   }
   function battle(){
     const s=g.s
@@ -185,7 +185,7 @@
       const revealTime=Yut.last(s)?.extra ? 1.05 : .48
       if((g.go&&g.timer>revealTime)||(s.auto&&g.timer>(s.access&&!s.throws.length?2.4:1.35)))battle()
     }else if(g.mode==='toss'){
-      const p=Math.min(1,g.timer/.86)
+      const p=Math.min(1,g.timer/ThrowTiming.battle)
       YutUI.paint(s,p)
       if(p>=1){
         g.mode='ready';g.timer=0
