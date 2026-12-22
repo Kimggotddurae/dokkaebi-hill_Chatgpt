@@ -2,7 +2,19 @@
 window.Run=(()=>{
   const level=p=>1+Math.floor(p.xp/3)
   const baseHP=(p,base=DB.heroes[p.id][2])=>base*(1+.17*(level(p)-1)+(level(p)>=3?.14:0))
-  const health=p=>Math.round(baseHP(p)*Recruit.scale(p)*(1+.25*(p.armor||0)))
+  const maxHP=(p,scale)=>Math.round(baseHP(p)*scale*(1+.25*(p.armor||0)))
+  const health=p=>maxHP(p,Recruit.scale(p))
+  // 최초 등급 저장은 배율 필드가 없었다. 부상 정도를 새 최대 체력에 맞추고 쓰러진 동료는 0으로 둔다.
+  function syncGradeStep(s){
+    const before=s.gradeStep??4.55
+    if(before===Recruit.step)return
+    for(const p of s.party){
+      const previous=maxHP(p,before**Recruit.detail(p.grade).rank)
+      const next=health(p)
+      p.hp=p.hp>0?Math.max(1,Math.round(next*Math.min(1,p.hp/previous))):0
+    }
+    s.gradeStep=Recruit.step
+  }
   const power=(s,p)=>Math.round(DB.heroes[p.id][3]*(1+.19*(level(p)-1)+(level(p)>=3?.17:0))*
     (s.relics.includes('scroll')?1.2:1)*Recruit.scale(p)*(1+.25*(s.weapon||0)))
   const luck=s=>s.luck+(s.relics.includes('bell')?12:0)
@@ -22,7 +34,7 @@ window.Run=(()=>{
   function fresh(day=''){
     const best=Challenge.best(day)
     // 처음에는 빈 원정대다. 첫 동료도 다른 동료처럼 무료 윷뽑기로 합류한다.
-    return {version:3,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
+    return {version:3,gradeStep:Recruit.step,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
       throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
       day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
   }
@@ -31,12 +43,13 @@ window.Run=(()=>{
     const s=Challenge.get(Challenge.key(day))
     if(s?.version===3&&s.day===day){
       s.vault=Vault.restore(s.vault)
+      syncGradeStep(s)
       s.best=Math.max(s.best,Challenge.best(day))
       return s
     }
     if(!day&&[1,2].includes(s?.version)){
       const {spins,board,locks,...progress}=s
-      const upgraded={...fresh(),...progress,version:3,vault:Vault.empty(),gold:s.gold+([0,0,20,60][spins]||0),auto:false}
+      const upgraded={...fresh(),...progress,version:3,gradeStep:Recruit.step,vault:Vault.empty(),gold:s.gold+([0,0,20,60][spins]||0),auto:false}
       for(const p of upgraded.party){
         p.grade=p.grade||'F'
         // 이전 화랑의 기본 체력은 154였다. 당시 체력 비율만 새 등급에 맞춰 옮긴다.
