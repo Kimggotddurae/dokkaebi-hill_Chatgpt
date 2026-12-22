@@ -241,6 +241,8 @@
     }
   }
   let last=0,dayCheck=0
+  // 영입창 뒤의 전장은 이미 멈춰 있다. 새 전장을 만들었을 때만 배경을 다시 채운다.
+  let paintedBattle=null
   function frame(now){
     const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now
     // 자정이 지나도 진행 중인 전투와 보상 선택을 끝낸 뒤에 모드를 바꾼다.
@@ -252,7 +254,12 @@
       }
     }
     if(!Dialogs.current&&!g.paused&&!document.hidden)animate(dt)
-    Field.paint(g.b,g.time);requestAnimationFrame(frame)
+    if(!Dialogs.current||paintedBattle!==g.b){
+      Field.paint(g.b,g.time)
+      paintedBattle=g.b
+    }
+    YutSpirit.paint(g.time,!Dialogs.current&&!g.paused&&g.mode==='ready')
+    requestAnimationFrame(frame)
   }
   document.addEventListener('click',e=>{
     if(!g.s)return

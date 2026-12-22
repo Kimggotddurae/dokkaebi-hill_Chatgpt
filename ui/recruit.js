@@ -11,15 +11,16 @@ window.RecruitUI=(()=>{
       (idle?'<strong>'+price(s)+'</strong>':'')
   }
   function result(s,casting){
-    if(casting)return '<div class="invite">윷가락이 멈추면<br><b>동료가 나타나요!</b></div>'
-    const r=s.receipt
-    if(!r)return '<div class="invite">'+icon('toss')+'<b>누구와 떠날까요?</b><span>밝은 두 면의 위치로<br>동료가 정해져요</span></div>'
+    const r=casting?null:s.receipt
+    if(!r)return '<div class="invite"><span class="summonCharm" aria-hidden="true"></span>'+
+      (casting?'<b>인연을 부르는 중…</b>':'<b>누구와 떠날까요?</b>')+
+      '<span>밝은 두 면의 위치로<br>동료가 정해져요</span></div>'
     const index=s.party.findIndex(p=>p.id===r.id),hero=s.party[index]
     if(!hero)return ''
     const level=Run.level(hero)
-    const status=!r.dup?'새 동료 합류!':(r.kept!==r.previous?'등급 상승':'등급 유지')+' · 경험치 +1'
+    const status=!r.dup?'새 동료 합류!':(r.kept!==r.previous?'등급 상승':'등급 유지')+'<br>경험치 +1'
     return btn('summoned','<span class="revealHero">'+actor(r.id,level>=3)+'</span>'+
-      '<span class="drawText"><span>'+tag(r.grade)+' '+status+'</span><b>'+Run.names(hero)+'</b>'+
+      '<span class="drawText"><span class="drawStatus">'+tag(r.grade)+' <span>'+status+'</span></span><b>'+Run.names(hero)+'</b>'+
       '<span>현재 '+tag(hero.grade)+' 등급 · Lv.'+level+'</span><em>동료 정보 보기  〉</em></span>','meetHero',index)
   }
   function lineup(selected){
@@ -36,7 +37,7 @@ window.RecruitUI=(()=>{
     const header='<div class="drawHeader"><span>'+icon('coin')+Journey.short(s.gold)+'냥</span>'+
       '<b class="drawLimit">'+limit(s,Recruit.pool(s).top)+'</b>'+
       btn('rates','등급 확률','mini','',casting)+'</div>'
-    const stage='<div class="summonStage '+(anim?'opening ':'')+(anim&&rare(r)?'lucky':'')+'">'+
+    const stage='<div class="summonStage '+(anim?'opening ':'')+(r&&rare(r)?'lucky':'')+'">'+
       '<canvas id="drawMat" width="184" height="210" aria-hidden="true"></canvas>'+result(s,casting)+'</div>'
     const opening=!s.party.length||Recruit.firstReady(s)
     const note='<p class="note">'+(opening?'첫 전투는 한 명으로 출발해요. 전투를 마치면 다시 한 번 무료로 뽑을 수 있어요.':
@@ -48,21 +49,24 @@ window.RecruitUI=(()=>{
       (opening&&r?back:action+(!opening?back:''))+'</div>'+note,casting?'casting':'summon',!casting)
     const scene=Art.make(400,228)
     scene.className='scenery';paintLandscape(scene.getContext('2d'),7)
-    $('drawMat').parentNode.prepend(scene)
-    return $('drawMat').getContext('2d')
+    const mat=$('drawMat')
+    mat.parentNode.prepend(scene)
+    const fx=SummonFx.mount(mat.parentNode,r,casting)
+    return {ctx:mat.getContext('2d'),fx}
   }
   function show(s,anim=false){
-    const ctx=display(s,false,anim)
+    const {ctx}=display(s,false,anim)
     paintYut(ctx,s.receipt?Recruit.faces(s.receipt.id):[false,false,false,false])
   }
   function cast(s,card,opt,onLand){
-    const ctx=display(s,true)
+    const {ctx,fx}=display(s,true)
     const faces=Recruit.faces(card.id)
     const start=performance.now()
     const duration=opt.reduce?ThrowTiming.shortRecruit:ThrowTiming.recruit
-    Sounds.play('toss',{duration,reduce:opt.reduce})
+    Sounds.play('toss',{duration,reduce:opt.reduce,summon:true})
     function frame(now){
       const p=Math.max(0,Math.min(1,(now-start)/(duration*1000)))
+      fx(p)
       paintYut(ctx,p<(opt.reduce ? .86 : .32)?[false,false,false,false]:faces,p,opt)
       if(p<1)return requestAnimationFrame(frame)
       Sounds.play(rare(card)?'jackpot':'evolve')

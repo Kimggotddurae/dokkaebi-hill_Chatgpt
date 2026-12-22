@@ -51,6 +51,8 @@
 
 ## 윷점과 동료 뽑기
 
+동료 윷뽑기에서는 두 도깨비불이 부적을 감싸고, 윷가락이 착지하면 동료의 모습과 등급이 나타납니다. 결과는 던지는 순간 저장됩니다. 전투용 윷점에서 무료로 던질 기회가 있으면 윷판에 도깨비불이 돕니다. 보상이 더해지면 아이콘이 전장 위 누적 수치로 이동합니다. 선택형 연출은 설정의 ‘동작 줄이기’와 ‘타격 연출’에서 조절할 수 있습니다. 연출을 꺼도 같은 확률과 비용이 적용됩니다.
+
 전투용 윷점에서 네 가락은 각각 반반 확률로 앞뒷면이 정해집니다. 그 뒤 행운 수치만큼의 퍼센트 확률로 네 가락이 모두 첫 가락과 같은 면으로 바뀝니다. 윷판 오른쪽 위 물음표를 누르면 현재 행운을 반영한 확률과 이번에 던진 순서가 표시됩니다.
 
 | 결과 | 밝은 면 | 행운 0 기준 | 전투 시작 때 받는 보상 |
@@ -86,7 +88,10 @@
 | art/actors.js | 32×32 동료와 요괴. 한 글자는 1픽셀, 마침표는 아래층을 보여 줍니다. stamp 좌표로 부위 위치를 고칩니다. |
 | art/icons.js | 24×24 아이콘. colors에서 팔레트를 바꿉니다. |
 | art/title.js · ui/title.js · ui/title.css | 첫 화면의 산과 호수, 글자, 이어하기 판정과 버튼 위치. sky 배열에서 하늘 배색을 바꿉니다. |
-| art/yut.js | 184×210 화면에 144×126 윷판을 그립니다. makeStick은 두 면의 도트, sideColors와 sideFrame은 옆면의 색과 반사광을 정합니다. trails와 accents는 잔상 궤적과 착지 불꽃을 그립니다. |
+| art/yut.js | 184×210 화면에 144×126 윷판을 그립니다. makeStick은 두 면의 도트, sideColors와 sideFrame은 옆면의 색과 반사광을 정합니다. paintYut에서 잔상의 간격과 투명도를 바꿉니다. |
+| rendering/flightfx.js | silk의 두 팔레트로 주홍색과 청록색 궤적을 바꿉니다. impact는 가락별 착지 파문과 먼지를 그립니다. |
+| rendering/summonfx.js · ui/summonfx.css | paper의 한 글자는 부적 한 칸입니다. colors의 r은 붉은 획, 점은 투명 칸입니다. flame은 불꽃 세 장, summonArrival은 입장 동작입니다. |
+| rendering/yutspirit.js · ui/yut.css | sprite와 palettes는 윷판을 도는 불씨의 도트와 색입니다. collect와 deliver는 실제 누적 항목까지 아이콘을 보냅니다. |
 | rendering/throw.js | turns는 회전 수, placement의 peak와 land는 가락별 높이와 착지 시점입니다. 소리와 그림에 같은 시각을 씁니다. |
 | data/profiles.js · ui/hero.js · ui/hero.css | 동료 소개, 특성, 정보 카드. 기술과 수치는 data/game.js와 전투 규칙을 따릅니다. |
 | art/village.js | 320×88 마을 전경. skies, leaves, tiles에서 하늘과 나무, 기와 색을 바꿉니다. |

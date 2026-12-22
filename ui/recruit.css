@@ -40,7 +40,7 @@
 .invite,.meetHero{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
 .invite{flex-direction:column}
 .invite b,.drawText b{color:#ffe79f;font-size:25px}
-.invite canvas{width:74px;filter:drop-shadow(0 4px #221631bf)}
+
 .meetHero{text-shadow:inherit}
 .revealHero canvas{width:146px;filter:drop-shadow(0 5px #221631bf)}
 .drawText{display:grid;text-align:left;font-size:16px;gap:4px}
@@ -78,10 +78,4 @@
 .vertical .drawBtns .primary canvas{width:40px}
 .vertical .drawText b,.vertical .invite b{font-size:30px}
 .vertical .revealHero canvas{width:171px}
-#game:not(.reduce) .opening .revealHero{animation:arrive .45s cubic-bezier(.22,.9,.4,1.25) backwards}
-#game:not(.reduce) .opening .drawText{animation:award .4s ease-out backwards}
-#game:not(.reduce) .opening.lucky:before{animation:glory .85s ease-out}
-@keyframes arrive{0%{translate:0 104px;scale:.3;filter:brightness(6)}45%{translate:0 -8px;scale:1.08;filter:brightness(2.7)}100%{translate:0 0;scale:1}}
-@keyframes award{0%,40%{opacity:0;translate:12px 0}}
-@keyframes glory{0%{background:#ffd451}100%{background:#ed852300}}
 #game.reduce *,#game.reduce *:before,#game.reduce *:after{animation:none!important;transition:none!important}

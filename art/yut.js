@@ -171,55 +171,6 @@
     return g.canvas
   }
   let mat, silhouette, rolls;
-  const parabola=t=>4*t*(1-t);
-  // 청실과 홍실의 궤적. 프레임 속도에 관계없이 직전 약 30ms를 그린다.
-  function trails(ctx,p,space){
-    for(let i=0;i<4;i++){
-      for(let j=15;j>0;j--){
-        const m=motion(i,p-.0023*j,space,false);
-        if(m.air<.13)continue;
-        ctx.globalAlpha=(16-j)*.053;
-        for(const d of [-1,1]){
-          const x=Math.round(m.x-d*25*Math.sin(m.angle)*m.height);
-          const y=Math.round(m.y+d*25*Math.cos(m.angle)*m.height);
-          ctx.fillStyle=d>0?'#61eeff':'#ff8b59';
-          ctx.fillRect(x-1,y-1,3,3);
-          ctx.fillStyle=ivory;ctx.fillRect(x,y,1,1);
-        }
-      }
-    }
-    ctx.globalAlpha=1;
-  }
-  // 이륙할 때 당겨지는 금실과 네 가락이 각각 바닥에 닿을 때 튀는 별.
-  function accents(ctx,layout,p){
-    layout.forEach(({x,landed},i)=>{
-      const stick=placement[i];
-      const lift=(p-stick.launch)/.15;
-      if(lift>0&&lift<1){
-        const len=Math.round(parabola(lift)*14);
-        for(const sign of [-1,1]){
-          ctx.fillStyle=sign===1?gold:ivory;
-          const edge=stick.x+sign*8;
-          const top=stick.y+17-Math.round(lift*36);
-          ctx.fillRect(edge,top,1,len);
-          ctx.fillRect(edge+sign*3,top+len+1,2,2);
-        }
-      }
-      if(landed<0||landed>=.15)return;
-      const t=landed/.15;
-      const r=Math.round(4*(1-t));
-      for(const sign of [-1,1]){
-        const u=x+sign*Math.round(11+13*t);
-        const v=stick.y+9-Math.round(parabola(t)*11);
-        ctx.fillStyle=gold;
-        ctx.fillRect(u-r,v,2*r+1,1);
-        ctx.fillRect(u,v-r,1,2*r+1);
-        ctx.fillStyle=ivory;
-        ctx.fillRect(u,v,1,1);
-        ctx.fillRect(u+sign*5,v+5,1,1);
-      }
-    });
-  }
   // 가락은 높아져도 그림자는 방석에 남는다.
   function draw(ctx,m,i,face,shadow){
     const {x,y,groundX,angle,width,height,turned,air}=m;
@@ -249,21 +200,21 @@
     ctx.clearRect(0,0,width,height);
     ctx.translate(space.side,space.top);
     ctx.drawImage(mat,0,0);
-    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce));
+    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce,opt.fx));
     layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
-    if(!opt.reduce&&opt.fx?.particles!==false&&p>0&&p<1){
+    const flying=!opt.reduce&&p>0&&p<1
+    if(flying&&opt.fx?.particles!==false){
       // 2장의 짧은 잔상. 동작 줄이기와 파편 설정을 그대로 따른다.
       layout.forEach((m,i)=>{
         if(m.air<.25)return
         for(const [delay,alpha] of [[.031,.13],[.016,.26]]){
           ctx.globalAlpha=alpha*m.air
-          draw(ctx,motion(i,p-delay,space,false),i,faces[i],false)
+          draw(ctx,motion(i,p-delay,space,false,opt.fx),i,faces[i],false)
         }
       })
       ctx.globalAlpha=1
-      trails(ctx,p,space);
-      accents(ctx,layout,p);
     }
+    if(flying)FlightFx.draw(ctx,layout,p,space,opt.fx)
     layout.forEach((m,i)=>draw(ctx,m,i,faces[i],false));
     if(opt.reduce&&p>0&&p<1) {
       // 네 칸이 하나씩 차는 정적인 진행 표시

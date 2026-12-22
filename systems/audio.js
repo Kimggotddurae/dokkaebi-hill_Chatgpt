@@ -170,7 +170,7 @@ window.Sounds = (() => {
     tone(fx,t,.18,v*.31,hz(n)*2.02)
   }
 
-  function toss(t,{duration=window.ThrowTiming.battle,reduce=false}={}) {
+  function toss(t,{duration=window.ThrowTiming.battle,reduce=false,summon=false}={}) {
     // 윷점과 영입에서 같은 회전·착지 비율을 쓴다. 소리마다 바람 샘플의 다른 구간을
     // 지정해 던지는 순간 게임의 난수를 더 쓰지 않는다.
     if(reduce){
@@ -178,6 +178,12 @@ window.Sounds = (() => {
       return
     }
     const {swishes,landings,rebound}=window.ThrowTiming
+    // 손을 박차는 저음과 영입 때만 올라가는 세 음. 모든 조합에 같은 예고음을 낸다.
+    tone(fx,t+duration*.042,.14,.105,196,75,'triangle')
+    if(summon){
+      for(const [i,n] of [62,69,74].entries())pluck(fx,t+duration*swishes[i],n,.12)
+      noise(fx,t+duration*.65,.3*duration,.115,320,3800,.22*duration,.33)
+    }
     for(const [i,phase] of swishes.entries()){
       const at=t+phase*duration
       // 위로 갈수록 밝아지는 짧은 바람과, 조금 늦게 지나가는 낮은 바람.

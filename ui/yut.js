@@ -10,7 +10,11 @@ window.YutUI=(()=>{
   }
   function land(g){
     YutFx.play(Yut.last(g.s),streak(g.s),g.opt)
-    if(!g.opt.reduce)$('yutTotals').querySelector('.latest')?.classList.add('gain')
+    if(g.opt.reduce||!Yut.summary(g.s,false).gain)return
+    const target=$('yutTotals').querySelector('.latest')
+    if(!target)return
+    target.classList.add('gain')
+    YutSpirit.collect(target,g.time)
   }
   function paint(s,p=1){
     const reveal=opt.reduce ? .86 : .32
@@ -46,7 +50,7 @@ window.YutUI=(()=>{
     const s=g.s,busy=g.mode==='toss',idle=g.mode==='ready'
     const row=busy?null:Yut.last(s),cost=Yut.cost(s)
     opt=g.opt
-    if(busy||g.paused||!row||opt.reduce)YutFx.cancel()
+    if(!idle||g.paused||!row||opt.reduce){YutFx.cancel();YutSpirit.clear()}
     const combo=busy?0:streak(s)
     const button=$('toss')
     paint(s,busy?0:1)
@@ -62,6 +66,7 @@ window.YutUI=(()=>{
     }).join('')
     totals(g,busy)
     button.disabled=!idle||cost>s.gold||g.paused
+    $('mat').classList.toggle('free',!button.disabled&&cost===0)
     button.innerHTML=busy?'던지는 중':!idle?'윷점 발동':!Number.isFinite(cost)?'윷점 완료':
       icon('toss')+(row?.extra?'한 번 더':row?'추가 던지기':'윷 던지기')+'<small>'+(cost?cost+'냥':'무료')+'</small>'
   }

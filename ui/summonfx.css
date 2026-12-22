@@ -1,0 +1,45 @@
+/* 윷과 글자는 바탕 연출 위에 둔다. 손가락이 닿는 영역에는 애니메이션을 걸지 않는다. */
+.summonFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.summonStage .scenery{z-index:-3}
+.summonStage:before{z-index:-2;background:linear-gradient(90deg,#19162d10,#19162db5)}
+.summonCharm{height:98px}
+.vertical .summonCharm{height:121px}
+.revealHero{flex:none;display:flex}
+.drawStatus{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.drawStatus strong{display:inline-block;line-height:1.2;text-align:center;min-width:1.43em;padding:2px 4px;background:#29213b;box-shadow:0 0 0 2px var(--draw-color),0 3px #151323;font-size:1.16em}
+.drawText{padding:12px;background:#151323ad;border-left:2px solid var(--draw-color)}
+.lucky .revealHero i{filter:drop-shadow(0 0 7px var(--draw-color))}
+
+/* 부적에 인연을 모은 뒤 검은 윤곽이 잠깐 멈췄다가 원래 색으로 돌아온다. */
+.summonStage .scenery{animation:summonWind 10s ease-in-out infinite alternate}
+.casting .summonStage .scenery{animation:summonRush .92s ease-out both}
+.summonStage.opening .scenery{animation:summonSettle .6s ease-out both}
+.summonStage.opening .revealHero i{animation:summonArrival .58s ease-out both}
+.summonStage.opening.lit .revealHero canvas{animation:summonInk .38s linear both}
+.summonStage.opening .drawText{animation:summonName .36s ease-out backwards}
+.summonStage.opening .drawStatus strong{animation:summonSeal .33s .21s ease-out backwards}
+.lineup>div:nth-child(2n){--phase:-.34s}
+.lineup>div:nth-child(3n){--phase:-.7s}
+.lineup>div:nth-child(5){--phase:-1.13s}
+.lineup>div>i{animation:summonBreath 1.56s var(--phase,0s) ease-in-out infinite}
+.casting .lineup>div>i{animation-duration:.44s}
+.opening+.lineup .picked>i{animation:summonJump .48s .17s ease-out both}
+@keyframes summonWind{from{transform:scale(1.06) translateX(-2%)}to{transform:scale(1.06) translateX(2%)}}
+@keyframes summonRush{0%{transform:scale(1.06)}85%,100%{transform:scale(1.24);filter:brightness(.56)}}
+@keyframes summonSettle{from{transform:scale(1.24);filter:brightness(.56)}to{transform:scale(1.06)}}
+@keyframes summonArrival{
+  0%{transform:scale(.43) translateY(34px)}
+  17%,24%{transform:scale(.82) translateY(-3px)}
+  44%{transform:scale(1.21) translateY(-12px)}
+  69%{transform:scale(1.06,.87) translateY(9px)}
+  87%{transform:scale(.98,1.04) translateY(-2px)}
+  100%{transform:none}
+}
+@keyframes summonInk{
+  0%,35%{filter:brightness(.07) drop-shadow(0 0 4px var(--draw-color))}
+  48%{filter:brightness(1.9) drop-shadow(0 0 6px var(--draw-color))}
+}
+@keyframes summonName{0%,35%{opacity:0;transform:translateX(28px)}}
+@keyframes summonSeal{0%{transform:scale(1.75) rotate(14deg)}68%{transform:scale(.87) rotate(-5deg)}}
+@keyframes summonBreath{0%,75%,100%{transform:none}45%{transform:translateY(-4px)}}
+@keyframes summonJump{40%{transform:translateY(-12px)}75%{transform:translateY(1px) scale(1.06,.94)}}
