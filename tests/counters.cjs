@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-require('./bootstrap.cjs')
+const {trio}=require('./bootstrap.cjs')
 require('../analytics/counters.js')
 const keys={Users:8,Stages:12,Yut:13,Gacha:9,Economy:13,Heroes:14,Feedback:5}
 const rows=Object.fromEntries(Object.keys(keys).map(k=>[k,[]]))
@@ -15,7 +15,7 @@ t.visit();t.visit()
 t.seconds(.65);t.seconds(.85);t.seconds(.5);t.seconds(-10);t.seconds(Infinity)
 assert.equal(sum('Users',0),1)
 assert.equal(sum('Users',1),2)
-const s=Run.fresh()
+const s=trio()
 function next(...a){return ()=>a.shift()}
 for(const [i,mask] of [15,0,15,15,3,1].entries()){
   let due=Yut.cost(s)
@@ -39,7 +39,7 @@ for(const [i,tab] of ['inn','hire','hire','forge','shop'].entries()){
   t.buy(s,tab,'',100,i===2)
   assert.equal(rows.Economy.at(-1)[5+i],100)
 }
-const fresh=Run.fresh()
+const fresh=trio()
 fresh.day='2026-01-05';fresh.auto=true;fresh.lives=1;fresh.stage=10
 fresh.relics=['knot']
 Run.recruit(fresh,'monk')

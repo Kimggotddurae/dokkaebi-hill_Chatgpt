@@ -2,16 +2,29 @@ window.Field=(()=>{
   const scene=Art.make(400,228),c=document.getElementById('world').getContext('2d')
   c.imageSmoothingEnabled=false
   let last=0
+  // 마지막으로 그린 아군의 위치를 쓴다. 전투 판정과 분리하고 겹친 경우 앞줄부터 확인한다.
+  const allies=[]
+  function heroAt(clientX,clientY){
+    const area=c.canvas.getBoundingClientRect()
+    const x=(clientX-area.left)*c.canvas.width/area.width,y=(clientY-area.top)*c.canvas.height/area.height
+    for(let j=allies.length-1;j>=0;j--){
+      const a=allies[j]
+      if(Math.abs(x-a.x)<=a.h/2&&y>=a.y-a.h&&y<=a.y+2)return a.i
+    }
+    return -1
+  }
   function paint(b,time){
     if(Journey.chapter(b.s.stage)!==last){
       last=Journey.chapter(b.s.stage)
       const g=scene.getContext('2d');g.save();paintLandscape(g,last);g.restore()
     }
     c.save()
+    allies.length=0
     const shake=Effects.shake
+    const shiftX=Math.round(shake*Math.cos(shake*12)),shiftY=Math.round(shake*Math.sin(shake*9))
     if(shake){
       c.drawImage(scene,0,0)
-      c.translate(Math.round(shake*Math.cos(shake*12)),Math.round(shake*Math.sin(shake*9)))
+      c.translate(shiftX,shiftY)
     }
     c.drawImage(scene,0,0)
     Impact.distort(c,scene)
@@ -43,6 +56,7 @@ window.Field=(()=>{
       if(reaction){x+=reaction.x;y+=reaction.y}
       const scale=u.scale,ht=Math.round(32*scale)
       const xx=Math.round(x),yy=Math.round(y)
+      if(!u.enemy&&u.hp>0)allies.push({i:u.i,x:xx+shiftX,y:yy+shiftY,h:ht})
       if(particles&&!Impact.reduce&&u.mode==='walk'&&u.sprint&&!dead){
         c.save();c.globalAlpha=.27
         c.translate(xx-11*f,yy)
@@ -78,5 +92,5 @@ window.Field=(()=>{
     }
     Effects.draw(c,false);c.restore()
   }
-  return {paint}
+  return {paint,heroAt}
 })()

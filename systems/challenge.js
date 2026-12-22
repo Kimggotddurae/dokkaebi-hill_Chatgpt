@@ -24,7 +24,7 @@ window.Challenge=(()=>{
     return h
   }
   const dailyGift=day=>Object.keys(DB.relics)[seed(day)%Object.keys(DB.relics).length]
-  // 전투·복주머니·윷·장터·유물의 난수를 분리해 소리나 파편 수가 바뀌어도 같은 조건을 만든다.
+  // 전투·동료 윷뽑기·윷점·장터·유물의 난수를 분리해 소리나 파편 수가 바뀌어도 같은 조건을 만든다.
   function rng(s,channel){
     if(!s.day)return Math.random
     const rolls=s.rolls

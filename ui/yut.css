@@ -1,5 +1,7 @@
-#mat{position:relative;margin-left:-2px;width:288px;box-shadow:0 0 0 4px #241521}
-#yutCanvas{width:288px;height:252px}
+#mat{position:relative;margin-left:-2px;width:288px;height:252px;box-shadow:0 0 0 4px #241521}
+/* 비행 중 지붕 위로 올라갈 수 있게 윷판 바깥은 투명 여백이다. */
+#yutCanvas{position:absolute;z-index:4;left:-40px;bottom:0;width:368px;height:420px;pointer-events:none}
+#mat .yutBurst,#streak{z-index:5}
 #mat.lucky{box-shadow:0 0 0 3px #ffcd5b,0 0 20px #ff8e14}
 #streak:not(:empty){position:absolute;left:50%;bottom:4px;translate:-50%;font-size:16px;font-weight:bold;line-height:28px;white-space:nowrap;background:#221c2de8;color:#ffe59a;box-shadow:0 0 0 2px #f8be58;padding:0 13px}
 .lucky #streak:not(:empty){background:#bb3a28;color:#fff7bc}

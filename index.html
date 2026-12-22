@@ -13,9 +13,22 @@
 <link rel="stylesheet" href="ui/journey.css">
 <link rel="stylesheet" href="ui/village.css">
 <link rel="stylesheet" href="ui/privacy.css">
+<link rel="stylesheet" href="ui/hero.css">
+<link rel="stylesheet" href="ui/title.css">
 </head>
 <body>
-<main id="game">
+<section id="titleScreen" aria-labelledby="gameName">
+  <canvas id="titleScene" aria-hidden="true"></canvas>
+  <div id="titleBrand">
+    <h1 id="gameName"><span>도깨비 고개</span><canvas id="titleWord" width="240" height="62" aria-hidden="true"></canvas></h1>
+    <p>윷을 던져 동료를 뽑고<br>자동 전투로 끝없는 고개를 넘어요</p>
+  </div>
+  <div id="titleActions">
+    <button id="enterGame" type="button"><span>Game Start</span></button>
+    <p id="titleSave"></p>
+  </div>
+</section>
+<main id="game" hidden>
   <header>
     <h1 aria-label="도깨비 고개"><canvas id="logo" width="156" height="36"></canvas></h1>
     <div class="resources bezel">
@@ -36,7 +49,7 @@
       <canvas id="roof" width="180" height="68"></canvas>
       <div class="machineTitle"><span>도깨비 윷점</span><button data-action="rules" aria-label="도깨비 윷점 사용법">?</button></div>
       <div class="machineBody">
-        <div id="mat"><canvas width="144" height="126" id="yutCanvas" aria-label="윷가락 네 개"></canvas><b id="streak"></b></div>
+        <div id="mat"><canvas width="184" height="210" id="yutCanvas" aria-label="윷가락 네 개"></canvas><b id="streak"></b></div>
         <div id="faces"></div>
         <div id="info" role="status"></div>
         <button class="primary" id="toss" data-action="toss"></button>
@@ -53,12 +66,16 @@
       </div>
       <i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
     </section>
-    <section id="relics" class="tray">
-      <div class="subhead"><span class="tinyDiamond"></span>보유 유물 <small id="relicCount"></small></div>
-      <div id="treasures"></div>
-    </section>
+    <button id="summon" data-action="summon"></button>
     <section id="party" class="tray">
-      <div class="team"><div class="subhead"><span class="tinyDiamond"></span>원정대 <small id="partyCount"></small><div id="log" aria-live="polite"></div><button id="summon" data-action="summon"></button></div><div id="crew"></div></div>
+      <div class="team">
+        <div class="subhead">
+          <span class="tinyDiamond"></span>원정대 <small id="partyCount"></small>
+          <div id="log" aria-live="polite"></div>
+          <div id="relics"><span>유물</span><small id="relicCount"></small><div id="treasures"></div></div>
+        </div>
+        <div id="crew"></div>
+      </div>
       <div id="startArea">
         <button data-action="start" class="primary green" id="start"></button>
         <button data-action="auto" id="auto" role="switch" aria-checked="false"><span></span>연속 전투</button>
@@ -79,5 +96,7 @@
 <script src="analytics/config.js"></script><script src="analytics/queue.js"></script>
 <script src="analytics/counters.js"></script><script src="analytics/tracker.js"></script>
 <script src="ui/privacy.js"></script>
+<script src="data/profiles.js"></script><script src="ui/hero.js"></script>
+<script src="art/title.js"></script><script src="ui/title.js"></script>
 <script src="app.js"></script>
 </body></html>

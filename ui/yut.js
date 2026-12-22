@@ -1,5 +1,6 @@
 window.YutUI=(()=>{
-  const context=$('yutCanvas').getContext('2d')
+  const board=$('yutCanvas')
+  const context=board.getContext('2d')
   const format=n=>Number(n.toFixed(4))+'%'
   let opt={}
   function streak(s){
@@ -11,7 +12,8 @@ window.YutUI=(()=>{
     YutFx.play(Yut.last(g.s),streak(g.s),g.opt)
   }
   function paint(s,p=1){
-    paintYut(context,s.throws.at(p<.28?-2:-1),p,opt)
+    const reveal=opt.reduce ? .86 : .32
+    paintYut(context,s.throws.at(p<reveal?-2:-1),p,opt)
   }
   function update(g){
     const s=g.s,busy=g.mode==='toss',idle=g.mode==='ready'
@@ -34,7 +36,7 @@ window.YutUI=(()=>{
     const rewards=Yut.rewards(s)
     const lines=Object.entries(rewards).filter(([,n])=>n).map(([k,n])=>Yut.describe(k,n))
     const summary=lines.length>2?lines.slice(0,2).join(' · ')+'<br>'+lines.slice(2).join(' · '):lines.join(' · ')
-    $('info').innerHTML=busy?'윷가락이 날아오릅니다':!row?'윷·모가 나오면 <b>한 번 더!</b>':
+    $('info').innerHTML=busy?(opt.reduce?'윷점을 보는 중…':'윷가락이 날아오릅니다'):!row?'윷·모가 나오면 <b>한 번 더!</b>':
       '<b>'+row.name+'!</b> <span>'+summary+'</span>'
     $('info').classList.toggle('dense',lines.length>2)
     button.disabled=!idle||cost>s.gold||g.paused

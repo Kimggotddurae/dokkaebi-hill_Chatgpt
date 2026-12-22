@@ -1,0 +1,25 @@
+#game[hidden],#titleScreen[hidden]{display:none}
+#titleScreen{position:fixed;inset:0;text-align:center;overflow:hidden;background:#16162b;color:#fff6d5}
+#titleScene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#titleBrand,#titleActions{position:absolute;left:0;width:100%;display:flex;align-items:center;flex-direction:column}
+#titleBrand{top:7.5%;pointer-events:none}
+#gameName{margin:0;padding:0;position:relative;width:min(91vw,99vh);height:auto;aspect-ratio:240/62;display:grid;place-items:center}
+#gameName span{position:absolute;font-size:min(14vw,14vh);color:#ffd25f;text-shadow:0 .06em #713534,0 .11em #201835}
+#gameName.painted span{clip-path:inset(100%)}
+#titleWord{width:100%;height:100%}
+#titleBrand p,#titleSave{font-weight:bold;line-height:1.6;letter-spacing:.01em;text-shadow:0 .11em .02em #21152b,.08em 0 #21152b,-.08em 0 #21152b,0 -.08em #21152b,0 .12em .3em #1a1229}
+#titleBrand p{font-size:min(3.15vh,4.2vw);margin-top:1vh}
+#titleActions{top:76%}
+#enterGame{position:relative;display:flex;align-items:center;justify-content:center;height:min(10.2vh,18vw);width:min(42vh,68vw);color:#45212b;font:bold min(4.35vh,7vw) G,sans-serif;text-shadow:0 .068em #ffe18b;background:linear-gradient(#fff4ae 0 7%,#ffda68 7% 48%,#ffbf40 48% 87%,#f08a28 87%);border:.10em solid #ffe38a;box-shadow:inset 0 -.105em #ae4621,inset .14em 0 #ffe797,inset -.14em 0 #ed8525,0 0 0 .1em #582131,0 .13em 0 .10em #a24e30,0 .08em 0 .23em #1d122b,0 .22em 0 .18em #130e23}
+#enterGame:before,#enterGame:after{content:'';position:absolute;top:50%;width:.39em;height:.39em;transform:translateY(-50%) rotate(45deg);background:#dc5834;box-shadow:0 0 0 .067em #913528,inset .09em .09em #ff9771}
+#enterGame:before{left:.51em}
+#enterGame:after{right:.51em}
+#enterGame:focus-visible{outline:.12em solid #fffdc1;outline-offset:.29em}
+#titleSave{margin-top:3vh;color:#ffe4a8;font-size:min(2.55vh,3.6vw)}
+@media(max-aspect-ratio:1/1){
+ #titleBrand{top:14%}
+ #titleBrand p{margin-top:2.2vh}
+ #titleActions{top:75%}
+ #titleSave{margin-top:3.3vh}
+}
+@media(max-aspect-ratio:2/3){#titleBrand{top:18%}}

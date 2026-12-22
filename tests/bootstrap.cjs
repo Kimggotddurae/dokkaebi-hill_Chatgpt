@@ -9,3 +9,11 @@ global.localStorage={
 const systems=['journey','challenge','recruit','yut','run','village','battle','duel']
 require('../data/game.js')
 for(const key of systems)require('../systems/'+key+'.js')
+
+// 세 직업의 상호작용과 기존 저장을 검증하는 테스트 전용 편성.
+function trio(){
+  const s=Run.fresh()
+  for(const id of ['hwarang','dosa','mudang'])Run.recruit(s,id)
+  return s
+}
+module.exports={trio}

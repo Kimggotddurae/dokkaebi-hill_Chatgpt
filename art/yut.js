@@ -1,9 +1,12 @@
-// 윷판과 윷가락. 144×126, 가락마다 중심 좌표와 기울기를 따로 정한다.
+// 144×126 윷판을 캔버스 아래 중앙에 놓는다. 위쪽 투명 여백만큼 높이 던질 수 있다.
 (() => {
   const W = 144, H = 126, TAU = Math.PI * 2;
   const placement = [
-    {x:37, y:64, angle:14}, {x:61, y:52, angle:5},
-    {x:84, y:72, angle:-10}, {x:107, y:58, angle:-20}
+    // 착지 좌표와 각도, 최고 높이, 좌우 벌어짐, 출발 시점, 회전 방향
+    {x:37,  y:64, angle:14,  peak:54, spread:-22, launch:.055, spin: 1},
+    {x:61,  y:52, angle:5,   peak:74, spread: -9, launch:.072, spin:-1},
+    {x:84,  y:72, angle:-10, peak:63, spread:  8, launch:.075, spin: 1},
+    {x:107, y:58, angle:-20, peak:72, spread: 21, launch:.110, spin:-1}
   ];
   function canvas(w,h) {
     const c=document.createElement('canvas'); c.width=w; c.height=h;
@@ -148,23 +151,85 @@
     return g.canvas;
   }
   let mat, sticks, silhouette;
-  function motion(i,p) {
-    const {x,y,angle}=placement[i];
-    const t=Math.min(1,Math.max(0,(p-i*.022)/(.7+i*.07)));
-    const arc=t<.74?Math.sin(t/.74*Math.PI):Math.sin((t-.74)/.26*Math.PI)*.16;
-    const flight=Math.min(1,t/.74);
-    const spread=Math.sin(flight*Math.PI);
-    const roll=1-(1-flight)**1.25;
-    const elevation=Math.round(arc*(i===1?15:20));
-    const direction=i%2?-1:1;
-    const flip=Math.cos(TAU*roll*(i%2?3:2));
-    return {
-      x:Math.round(x+direction*spread*6),
-      y:y-elevation, elevation,
-      angle:angle*Math.PI/180+direction*(TAU*roll+arc*.22),
-      width: (1+.10*arc)*(.52+.48*Math.abs(flip)),
-      height: 1+.10*arc, turned: flip<0, arc, t
+  const unit=t=>Math.max(0,Math.min(1,t));
+  const parabola=t=>4*t*(1-t);
+  function motion(i,p,space,reduce) {
+    const {x,y,angle,peak,spread,launch,spin}=placement[i];
+    const tilt=angle*Math.PI/180;
+    // 동작 줄이기에서는 회전과 반동 없이 작게만 떠올리고, 결과는 착지할 때 보여 준다.
+    if(reduce) {
+      const arc=parabola(unit((p-launch)/.73));
+      return {x,y:y-Math.round(6*arc),groundX:x,angle:tilt,width:1,height:1,air:arc*.12};
     }
+    // 등가속도 낙하. 더 높게 던진 가락일수록 비행 시간이 길다.
+    const duration=.69*Math.sqrt(peak/77);
+    const flight=unit((p-launch)/duration);
+    const landed=p-launch-duration;
+    const air=parabola(flight);
+    const rebound=parabola(unit(landed/.155));
+    const settle=parabola(unit((landed-.155)/.056));
+    const dip=parabola(unit(p/launch));
+    const limit=Math.min(peak,y+space.top-39);
+    const lift=Math.round(air*limit+rebound*6+settle-4*dip);
+    const dx=spread*air*(.38+.62*unit(space.side/20));
+    // 기울어진 축을 중심으로 공중제비를 돌 때 끝점이 화면에 타원을 그린다.
+    const turn=flight===1?0:TAU*flight;
+    const horizontal=.43*spin*Math.sin(turn),vertical=Math.cos(turn);
+    const flip=Math.cos(turn*(i%2?2:3));
+    const size=1+.18*air;
+    return {
+      x:Math.round(x+dx), y:y-lift, groundX:Math.round(x+dx*.39),
+      angle:tilt+Math.atan2(horizontal,vertical)+spin*(air*.18+rebound*.075),
+      width:size*(.61+.39*Math.abs(flip)),
+      height:size*Math.hypot(horizontal,vertical), turned:flip*vertical<0,
+      air, landed
+    }
+  }
+  // 청실과 홍실의 궤적. 프레임 속도에 관계없이 직전 약 65ms를 그린다.
+  function trails(ctx,p,space){
+    for(let i=0;i<4;i++){
+      for(let j=15;j>0;j--){
+        const m=motion(i,p-.005*j,space,false);
+        if(m.air<.13)continue;
+        ctx.globalAlpha=(16-j)*.060;
+        for(const d of [-1,1]){
+          const x=Math.round(m.x-d*25*Math.sin(m.angle)*m.height);
+          const y=Math.round(m.y+d*25*Math.cos(m.angle)*m.height);
+          ctx.fillStyle=d>0?'#61eeff':'#ff8b59';
+          ctx.fillRect(x-1,y-1,3,3);
+          ctx.fillStyle=ivory;ctx.fillRect(x,y,1,1);
+        }
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  function impacts(ctx,layout){
+    layout.forEach(({x,landed},i)=>{
+      if(landed<0||landed>=.18)return;
+      const frame=landed/.18, y=placement[i].y;
+      const dist=Math.round(10+frame*14);
+      const size=frame<.6?2:1;
+      for(const dx of [-1,1]){
+        ctx.fillStyle=gold;
+        ctx.fillRect(x+dx*dist,y+8-Math.round(parabola(frame)*9),size,size);
+        ctx.fillStyle=ivory;
+        ctx.fillRect(x+dx*(dist-3),y+13,1,1);
+      }
+    });
+  }
+  // 가락은 높아져도 그림자는 방석에 남는다.
+  function draw(ctx,m,i,face,shadow){
+    const {x,y,groundX,angle,width,height,turned,air}=m;
+    ctx.save();
+    if(shadow) {
+      ctx.translate(groundX+2,placement[i].y+3);
+      ctx.globalAlpha*=.58-.33*air;
+    }else ctx.translate(x,y);
+    ctx.rotate(angle);
+    const scale=shadow?1-.36*air:1;
+    ctx.scale(width*scale,height*scale);
+    ctx.drawImage(shadow?silhouette:sticks[Number(Boolean(face)!==Boolean(turned))],-thickness/2,-length/2);
+    ctx.restore();
   }
   window.paintYut=function paintYut(ctx,faces=[true,false,false,true],p=1,opt={}){
     if(!mat) {
@@ -172,53 +237,27 @@
       sticks=[makeStick(false),makeStick(true)];
       silhouette=makeShadow(sticks[1]);
     }
+    const {width,height}=ctx.canvas;
+    const space={top:Math.max(0,height-H),side:Math.max(0,Math.floor((width-W)/2))};
     ctx.save();
     ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,width,height);
+    ctx.translate(space.side,space.top);
     ctx.drawImage(mat,0,0);
-    const layout=placement.map((_,i)=>motion(i,p));
-    // 가락 양 끝의 청실과 홍실이 회전 궤적을 짧게 남긴다.
-    const effects=!opt.reduce&&opt.fx?.particles!==false
-    if(effects&&p>.06&&p<.78){
-      for(let i=0;i<4;i++){
-        for(let j=10;j>0;j--){
-          const m=motion(i,p-.005*j)
-          if(m.t<.055||m.t>.69)continue
-          ctx.globalAlpha=(11-j)*.072
-          for(const d of [-1,1]){
-            const x=Math.round(m.x-d*23*Math.sin(m.angle)*m.height)
-            const y=Math.round(m.y+d*23*Math.cos(m.angle)*m.height)
-            ctx.fillStyle=d>0?'#61eeff':'#ff8b59'
-            ctx.fillRect(x-1,y-1,3,3)
-            ctx.fillStyle=ivory;ctx.fillRect(x,y,1,1)
-          }
-        }
-      }
-      ctx.globalAlpha=1
+    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce));
+    layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
+    if(!opt.reduce&&opt.fx?.particles!==false&&p>0&&p<1){
+      trails(ctx,p,space);
+      impacts(ctx,layout);
     }
-    // 착지하는 순간 윷가락 양옆에 잠깐 나타나는 금실 반짝임
-    if(effects)layout.forEach(({x,y,t})=>{
-      if(t<.74||t>.98)return;
-      const frame=(t-.74)/.24;
-      const dist=Math.round(12+frame*10);
-      const size=frame<.6?2:1;
-      for (const dx of [-1,1]) {
-        ctx.fillStyle=gold;
-        ctx.fillRect(x+dx*dist,y+8-Math.round(Math.sin(Math.PI*frame)*8),size,size);
-        ctx.fillStyle=ivory;
-        ctx.fillRect(x+dx*(dist-3),y+13,1,1);
+    layout.forEach((m,i)=>draw(ctx,m,i,faces[i],false));
+    if(opt.reduce&&p>0&&p<1) {
+      // 네 칸이 하나씩 차는 정적인 진행 표시
+      for(let i=0;i<4;i++){
+        ctx.fillStyle=ink;ctx.fillRect(52+11*i,107,8,6);
+        ctx.fillStyle=p>=i*.25?gold:'#886149';ctx.fillRect(53+11*i,108,6,4);
       }
-    });
-    for(const shadow of [true,false]) layout.forEach(({x,y,angle,width,height,turned,arc,elevation},i)=>{
-      const flat=Boolean(faces[i])!==turned;
-      ctx.save();
-      if(shadow) {x+=2; y+=3+elevation}
-      ctx.translate(x,y);
-      ctx.rotate(angle);
-      ctx.scale(width,height);
-      if(shadow) ctx.globalAlpha*=.58-.34*arc;
-      ctx.drawImage(shadow?silhouette:sticks[Number(flat)],-thickness/2,-length/2);
-      ctx.restore();
-    });
+    }
     ctx.restore();
   };
 })();

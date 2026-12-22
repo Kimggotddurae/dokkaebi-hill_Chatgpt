@@ -1,10 +1,10 @@
 // node tests/rewards.cjs
 const assert=require('node:assert/strict')
-require('./bootstrap.cjs')
+const {trio}=require('./bootstrap.cjs')
 const values=(...a)=>()=>a.shift()
 
 // 이전 저장 데이터에서 지출한 엽전만 한 번 돌려준다.
-const old={...Run.fresh(),version:1,stage:6,gold:44,spins:3,board:[],locks:[]}
+const old={...trio(),version:1,stage:6,gold:44,spins:3,board:[],locks:[]}
 Challenge.set('palja.v1',old)
 assert.equal(Run.load().version,3)
 assert.equal(Run.load().stage,6)
@@ -25,7 +25,7 @@ for(const luck of [0,5,10,15,20,17,22,27,32]){
   counts.forEach((n,i)=>assert.equal(n,Yut.odds(state,Yut.table[i])*16))
 }
 // 윷 → 모 → 걸, 유료 추가 던지기 → 윷 → 개
-const s=Run.fresh()
+const s=trio()
 const mask=n=>Yut.toss(s,values((n+.1)/16,.99))
 assert(mask(15));assert.equal(Yut.last(s).name,'윷')
 assert(mask(0));assert.equal(Yut.last(s).name,'모')
@@ -51,7 +51,7 @@ for(let i=0;i<1000;i++){
   counts[grade.id]=(counts[grade.id]||0)+1
 }
 assert.deepEqual(counts,{X:1,SSR:5,SR:10,S:20,R:34,A:50,B:80,C:120,D:170,E:220,F:290})
-const fresh=Run.fresh()
+const fresh=trio()
 const pull=(n,m)=>Recruit.draw(fresh,values(n,m))
 assert.equal(pull(0,.99).grade,'X')
 assert.equal(fresh.gold,120)

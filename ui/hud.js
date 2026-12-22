@@ -13,12 +13,12 @@ window.HUD=(()=>{
     root.classList.toggle('vertical',vertical)
     root.style.setProperty('--z',Math.min(width/(vertical?796:1344),height/(tall?1364:vertical?1138:808)))
   }
-  function roster(s){
+  function roster(s,idle){
     $('partyCount').textContent=s.party.length+' / 6'
     $('relicCount').textContent=s.relics.length+' / 5'
     $('crew').innerHTML=Array.from({length:6},(_,i)=>{
       const p=s.party[i]
-      if(!p)return btn(s.access?'town':'summon','+','portrait absent','hire')
+      if(!p)return btn(s.access?'town':'summon','+','portrait absent','hire',!idle)
       return btn('hero',actor(p.id,Run.level(p)>=3)+'<span class="ct"><b>'+Run.names(p)+'</b><small class="tight">Lv.'+Run.level(p)+' '+RecruitUI.tag(p.grade)+'</small><span class="hp"><em></em></span></span>','portrait',i)
     }).join('')
     for(const el of $('crew').querySelectorAll('.absent'))el.setAttribute('aria-label',s.access?'용병 고용':'동료 뽑기')
@@ -63,13 +63,15 @@ window.HUD=(()=>{
     $('sound').setAttribute('aria-label',audible?'소리 끄기':'소리 켜기')
     $('auto').setAttribute('aria-checked',s.auto)
     YutUI.update(g)
+    const empty=!s.party.length
+    $('auto').disabled=empty
     $('summon').disabled=!idle
-    $('summon').innerHTML=icon('bag')+'동료 뽑기'+(idle&&s.freeDraw?'<b>무료</b>':'')
-    $('log').textContent=g.paused?'일시 정지':battling?g.message||'자동 전투 중':idle?g.message||(s.stage===1&&!s.throws.length?'첫 고개를 넘으면 마을이 열려요!':''):''
+    $('summon').innerHTML=RecruitUI.tile(s,idle)
+    $('log').textContent=g.paused?'일시 정지':battling?g.message||'자동 전투 중':idle?g.message||(empty?'첫 동료를 뽑아 보세요!':s.stage===1&&!s.throws.length?'첫 고개를 넘으면 마을이 열려요!':''):''
     $('start').disabled=busy||g.mode==='after'
-    $('start').innerHTML=g.paused?icon('play')+'계속하기':battling?icon('pause')+'일시 정지':busy?'준비 중':icon('fight')+'전투 시작'
+    $('start').innerHTML=g.paused?icon('play')+'계속하기':battling?icon('pause')+'일시 정지':busy?'준비 중':empty?icon('toss')+'첫 동료 뽑기':icon('fight')+'전투 시작'
     $('cover').innerHTML=g.paused?btn('pause',icon('play')+' 계속하기','resume'):''
-    roster(s);hp(g);Art.fill()
+    roster(s,idle);hp(g);Art.fill()
   }
   let timeout
   function toast(txt){

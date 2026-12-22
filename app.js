@@ -2,7 +2,7 @@
 (() => {
   const opt={speed:1,music:true,sfx:true,muted:false,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,fx:{}}
   try{Object.assign(opt,JSON.parse(localStorage.getItem('palja.opts')||'{}'))}catch{}
-  const g={s:Run.load(Challenge.active()),opt,mode:'ready',paused:false,message:'',time:0,timer:0,go:false}
+  const g={s:null,opt,mode:'ready',paused:false,message:'',time:0,timer:0,go:false}
   const draw=()=>HUD.update(g)
   const pref=()=>{
     Sounds.settings(opt.music&&!opt.muted,opt.sfx&&!opt.muted)
@@ -32,9 +32,13 @@
   }
   function battle(){
     const s=g.s
+    if(!s.party.length){
+      s.auto=false;g.go=false
+      return RecruitUI.show(s)
+    }
     if(Yut.cost(s)===0)return toss(true)
     const old=s.party.map(p=>Run.level(p))
-    // 첫 무료 동료는 미리 뽑아도, 전투 직전에 뽑아도 같은 표를 사용한다.
+    // 두 번째 전투부터 남은 무료 뽑기는 전투 시작 때 사용한다.
     g.message=''
     if(s.freeDraw){
       const card=Recruit.draw(s)
@@ -123,6 +127,7 @@
       case 'toss':toss();break
       case 'start':start();break
       case 'auto':
+        if(!s.party.length)return RecruitUI.show(s)
         s.auto=!s.auto
         if(g.mode==='ready')g.timer=0
         if(!s.auto)g.go=false
@@ -136,10 +141,13 @@
         const card=Recruit.draw(s)
         if(!card)return
         window.Stats?.event('draw',s,card,due)
-        Run.save(s);ready();RecruitUI.show(s,true)
-        Sounds.play(['X','SSR','SR','S'].includes(card.grade)?'jackpot':card.dup?'pair':'evolve')
+        // 공개 연출 중 닫아도 같은 동료와 차감된 비용이 남는다.
+        Run.save(s)
+        RecruitUI.cast(s,card,opt,()=>{ready();RecruitUI.show(s,true)})
         break
       }
+      case 'rates':RecruitUI.rates(s);break
+      case 'summoned':HeroUI.show(s,Number(v),null,()=>RecruitUI.show(s));break
       case 'challenge':ChallengeUI.show(g);break
       case 'duel':{
         const [rank,count]=v.split(',').map(Number)
@@ -156,7 +164,7 @@
       case 'lives':HUD.toast('목숨 '+s.lives+'개 남음 · 패배 시 하나를 잃고 전원 회복합니다.');break
       case 'money':HUD.toast('엽전은 마을이나 동료 뽑기, 윷 추가 던지기에 쓸 수 있어요.');break
       case 'luck':HUD.toast('행운 '+Run.luck(s)+'% 확률로 윷가락 통일 · 치명타 '+Run.crit(s)+'%');break
-      case 'hero':Dialogs.hero(s,Number(v),g.mode==='battle'?g.b:null);break
+      case 'hero':HeroUI.show(s,Number(v),g.mode==='battle'?g.b:null);break
       case 'relic':Dialogs.show('보유 유물','<div class="detail">'+icon(v)+'<div><h3>'+DB.relics[v][0]+'</h3><p>'+DB.relics[v][1]+'</p></div></div>','relic');break
       case 'relics':HUD.toast('짝수 전투 승리 보상이나 마을 장터에서 유물을 얻을 수 있어요.');break
       case 'take':if(s.draft.includes(v)){
@@ -178,7 +186,7 @@
       if((g.go&&g.timer>revealTime)||(s.auto&&g.timer>(s.access&&!s.throws.length?2.4:1.35)))battle()
     }else if(g.mode==='toss'){
       const p=Math.min(1,g.timer/.86)
-      YutUI.paint(s,opt.reduce?(p<1?0:1):p)
+      YutUI.paint(s,p)
       if(p>=1){
         g.mode='ready';g.timer=0
         const row=Yut.last(s)
@@ -242,13 +250,19 @@
     Field.paint(g.b,g.time);requestAnimationFrame(frame)
   }
   document.addEventListener('click',e=>{
+    if(!g.s)return
     Sounds.unlock()
     if(e.target===$('shade'))return Dialogs.close()
+    if(e.target===$('world')&&!Dialogs.current){
+      const index=Field.heroAt(e.clientX,e.clientY)
+      if(index>=0)click('hero',index)
+      return
+    }
     const b=e.target.closest('button')
     if(b&&!b.disabled)click(b.dataset.action,b.dataset.value)
   })
   document.addEventListener('keydown',e=>{
-    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+    if(!g.s||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
     Sounds.unlock()
     if(e.key==='Escape'){Dialogs.current?Dialogs.close():click('pause');return}
     if(Dialogs.current){
@@ -264,5 +278,10 @@
   })
   document.addEventListener('visibilitychange',()=>Sounds.suspend(document.hidden))
   window.addEventListener('resize',HUD.resize)
-  HUD.resize();pref();Art.roof();Art.logo();ready();requestAnimationFrame(frame)
+  TitleUI.open(opt,()=>{
+    g.s=Run.load(Challenge.active())
+    HUD.resize();pref();Art.roof();Art.logo();ready()
+    Sounds.unlock();Sounds.play('button')
+    requestAnimationFrame(frame)
+  })
 })()

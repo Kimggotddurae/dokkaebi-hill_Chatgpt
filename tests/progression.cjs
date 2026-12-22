@@ -1,6 +1,6 @@
 // node tests/progression.cjs
 const assert=require('node:assert/strict')
-require('./bootstrap.cjs')
+const {trio}=require('./bootstrap.cjs')
 
 // 전투 승패 자체는 battle.cjs에서 확인하고 여기서는 승리 뒤 규칙을 분리해 검증한다.
 function clearStage(s){
@@ -14,7 +14,7 @@ function clearStage(s){
   assert(Village.open(s))
   return result
 }
-const s=Run.fresh()
+const s=trio()
 assert(!Village.open(s))
 assert(!Village.buy(s,'hire','archer'))
 assert.equal(s.gold,120)
@@ -71,7 +71,7 @@ for(const i of [1,5,9,10,11,48,49,50,100,1000,1000000]){
   assert(Number.isFinite(v.max+v.power))
   assert(v.max>u.max&&v.power>u.power)
 }
-const retry=Run.fresh()
+const retry=trio()
 assert.equal(retry.target,35)
 retry.stage=35
 assert(!clearStage(retry).passed)
@@ -86,7 +86,7 @@ assert.equal(Challenge.best(''),37)
 
 // 지난 원정의 승리와 체력 비율을 보존한다. 변환은 한 번만 적용한다.
 localStorage.clear()
-const old={...Run.fresh(),version:2,stage:10,status:'won',gold:397}
+const old={...trio(),version:2,stage:10,status:'won',gold:397}
 old.party[0]={id:'hwarang',grade:'C',hp:77,xp:0}
 old.party[1]={id:'dosa',hp:102,xp:0}
 Challenge.set('palja.v1',old)
@@ -123,6 +123,7 @@ function daily(noise){
 }
 assert.deepEqual(daily(true),daily(false))
 const today=Run.fresh(day)
+Recruit.draw(today)
 clearStage(today)
 assert.equal(Run.load(day).stage,2)
 assert.equal(Run.load(tomorrow).stage,1)

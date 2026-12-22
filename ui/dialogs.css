@@ -65,7 +65,6 @@ li::marker{color:#ffdb8a}
 .vertical #arena{grid-area:1/1/2/3}
 .vertical #machine{grid-area:2/1/4/2}
 .vertical #party{grid-area:3/2/4/3;display:block}
-.vertical #relics{grid-area:2/2/3/3}
 .vertical #crew{flex-wrap:wrap;height:235px;gap:10px}
 .vertical #crew button{min-width:45%;flex:0 0 48%}
 .vertical .ct b{font-size:18px}
@@ -91,7 +90,7 @@ li::marker{color:#ffdb8a}
 .tall #town{font-size:25px;padding:0 22px;gap:8px}
 .tall #board{grid-template-rows:437px 136px 522px}
 .tall #machine{height:546px;transform:scale(1.04);transform-origin:top left}
-.tall #relics,.tall #party{margin-left:10px}
+.tall #party{margin-left:10px}
 .tall .subhead{font-size:24px;height:34px}
 .tall .subhead small{font-size:20px}
 .tall #crew{height:295px}

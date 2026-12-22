@@ -1,34 +1,80 @@
-// 등급과 용병은 독립 추첨. 설명과 확률은 판정에 쓰는 데이터에서 생성한다.
+// 동료 윷뽑기와 확률표. 추첨은 시스템에서 한 번만 하고 연출은 저장된 결과를 읽는다.
 window.RecruitUI=(()=>{
   const tag=id=>id?'<strong style="color:'+Recruit.detail(id).color+'">'+id+'</strong>':''
-  function result(s){
+  const rare=r=>['X','SSR','SR','S'].includes(r.grade)
+  const price=s=>Recruit.firstReady(s)?'합류':Recruit.cost(s)?Recruit.cost(s)+'냥':'무료'
+  function tile(s,idle){
+    const hint=!idle?'전투 준비 때 열려요':Recruit.firstReady(s)?'첫 동료 정보 보기':s.party.length?'동료를 만나러 가기':'첫 동료를 만나러 가기'
+    return '<span class="summonArt">'+actor('hwarang')+actor('tiger')+'</span>'+
+      '<span class="summonLabel"><b>동료 윷뽑기</b><span>'+hint+'</span></span>'+
+      (idle?'<strong>'+price(s)+'</strong>':'')
+  }
+  function result(s,casting){
+    if(casting)return '<div class="invite">윷가락이 멈추면<br><b>동료가 나타나요!</b></div>'
     const r=s.receipt
-    if(!r)return '<div class="bagPreview">'+Object.keys(DB.heroes).map(id=>actor(id)).join('')+'</div><b>도깨비의 복주머니</b>'
-    const hero=s.party.find(p=>p.id===r.id)
-    const what=!r.dup?'새 동료 합류!':!r.previous?'등급 획득':r.kept!==r.previous?'등급 상승':'등급 유지'
-    return '<div class="revealHero">'+actor(r.id,Run.level(hero)>=3)+'</div><div class="drawText"><b>'+tag(r.grade)+' '+Run.names(hero)+'</b><br>'+what+(r.dup?' · 경험치 +1':'')+'<br>현재 '+tag(hero.grade)+' 등급 · Lv.'+Run.level(hero)+'</div>'
+    if(!r)return '<div class="invite">'+icon('toss')+'<b>누구와 떠날까요?</b><span>밝은 두 면의 위치로<br>동료가 정해져요</span></div>'
+    const index=s.party.findIndex(p=>p.id===r.id),hero=s.party[index]
+    if(!hero)return ''
+    const level=Run.level(hero)
+    const status=!r.dup?'새 동료 합류!':(r.kept!==r.previous?'등급 상승':'등급 유지')+' · 경험치 +1'
+    return btn('summoned','<span class="revealHero">'+actor(r.id,level>=3)+'</span>'+
+      '<span class="drawText"><span>'+tag(r.grade)+' '+status+'</span><b>'+Run.names(hero)+'</b>'+
+      '<span>현재 '+tag(hero.grade)+' 등급 · Lv.'+level+'</span><em>동료 정보 보기  〉</em></span>','meetHero',index)
+  }
+  function lineup(selected){
+    return '<div class="lineup">'+Recruit.group.map(id=>{
+      const faces=Recruit.faces(id)
+      const marks=faces.map(face=>'<i class="'+(face?'light':'')+'"></i>').join('')
+      const label=faces.flatMap((v,i)=>v?[i+1]:[]).join('번, ')+'번이 밝은 면'
+      return '<div class="'+(id===selected?'picked':'')+'">'+actor(id)+DB.heroes[id][0]+
+        '<span role="img" aria-label="'+label+'">'+marks+'</span></div>'
+    }).join('')+'</div>'
+  }
+  function display(s,casting,anim=false){
+    const r=casting?null:s.receipt
+    const header='<div class="drawHeader"><span>'+icon('coin')+s.gold+'냥</span>'+
+      btn('rates','등급 확률','mini','',casting)+'</div>'
+    const stage='<div class="summonStage '+(anim?'opening ':'')+(anim&&rare(r)?'lucky':'')+'">'+
+      '<canvas id="drawMat" width="184" height="210" aria-hidden="true"></canvas>'+result(s,casting)+'</div>'
+    const opening=!s.party.length||Recruit.firstReady(s)
+    const note='<p class="note">'+(opening?'첫 전투는 한 명으로 출발해요. 전투를 마치면 다시 한 번 무료로 뽑을 수 있어요.':
+      '전투마다 한 번 무료예요. 중복 시 높은 등급을 유지하고 경험치 1을 얻어요.')+'</p>'
+    const action=btn('draw',icon('toss')+(casting?'던지는 중…':'윷 던져 뽑기 <small>'+price(s)+'</small>'),
+      'primary','',casting||s.gold<Recruit.cost(s))
+    const back=btn('close','전투 준비','primary green','',casting)
+    Dialogs.show('동료 윷뽑기',header+stage+lineup(r?.id)+'<div class="drawBtns">'+
+      (opening&&r?back:action+(!opening?back:''))+'</div>'+note,casting?'casting':'summon',!casting)
+    const scene=Art.make(400,228)
+    scene.className='scenery';paintLandscape(scene.getContext('2d'),7)
+    $('drawMat').parentNode.prepend(scene)
+    return $('drawMat').getContext('2d')
   }
   function show(s,anim=false){
-    const cost=Recruit.cost(s)
-    const table=Recruit.grades.map(row=>'<div>'+tag(row.id)+'<b>'+row.weight/10+'%</b><small>'+(row.rank+1)+'단계</small></div>').join('')
-    const n=Object.keys(DB.heroes).length
-    const specific=Number((Recruit.detail('X').weight/10/n).toFixed(4))
-    const header='<div class="drawHeader"><b>동료 '+n+'종 · 각각 1/'+n+'</b><span>'+icon('coin')+s.gold+'냥</span></div>'
-    const rare=anim&&['X','SSR','SR','S'].includes(s.receipt?.grade)
-    const reveal='<div class="summonStage '+(anim?'opening ':'')+(rare?'lucky':'')+'">'+(anim?'<div class="bundle">'+icon('bag')+'</div>':'')+result(s)+'</div>'
-    const button=btn('draw',icon('bag')+'한 명 뽑기 <small>'+(cost?cost+'냥':'무료')+'</small>','primary','',s.gold<cost)
-    const note='<p>전투마다 첫 뽑기는 무료예요. 남기면 전투 시작 때 자동으로 뽑아요. 같은 동료는 더 높은 등급을 유지하고 경험치 1을 얻습니다.</p>'
-    Dialogs.show('동료 뽑기',header+reveal+button+note+'<div class="drawHeader"><b>등급별 확률</b><small>단계마다 체력·공격력 ×'+Recruit.step+'</small></div><div class="rates">'+table+'</div><p class="note">X는 Expert 등급이에요. 특정 동료가 X로 나올 확률은 약 '+specific+'%입니다. 매회 독립 추첨하며 행운 보정과 확정 횟수는 없어요. 동료와 등급은 이번 원정에만 유지돼요.</p>','summon')
-    const c=Art.make(400,228)
-    c.className='scenery';paintLandscape(c.getContext('2d'),7)
-    document.querySelector('.summonStage').prepend(c)
-    // 복주머니가 열리기도 전에 다음 뽑기로 결과가 사라지는 일을 막는다.
-    const bag=document.querySelector('.bundle')
-    const buttonEl=$('modal').querySelector('[data-action=draw]')
-    if(bag&&bag.getAnimations().length&&!buttonEl.disabled){
-      buttonEl.disabled=true
-      Promise.allSettled(bag.getAnimations().map(a=>a.finished)).then(()=>buttonEl.disabled=false)
-    }
+    const ctx=display(s,false,anim)
+    paintYut(ctx,s.receipt?Recruit.faces(s.receipt.id):[false,false,false,false])
   }
-  return {tag,show}
+  function cast(s,card,opt,onLand){
+    const ctx=display(s,true)
+    const faces=Recruit.faces(card.id)
+    const start=performance.now()
+    Sounds.play('toss')
+    function frame(now){
+      const p=Math.max(0,Math.min(1,(now-start)/(opt.reduce?450:980)))
+      paintYut(ctx,p<(opt.reduce ? .86 : .32)?[false,false,false,false]:faces,p,opt)
+      if(p<1)return requestAnimationFrame(frame)
+      Sounds.play(rare(card)?'jackpot':'evolve')
+      onLand()
+    }
+    frame(start)
+  }
+  function rates(s){
+    const table=Recruit.grades.map(row=>'<div>'+tag(row.id)+'<b>'+row.weight/10+'%</b></div>').join('')
+    const n=Recruit.group.length,specific=Number((Recruit.detail('X').weight/10/n).toFixed(4))
+    Dialogs.show('동료 윷뽑기 · 등급 확률',
+      '<p>밝은 면 두 개의 위치에 따라 동료가 정해져요. 여섯 가지 배치의 확률은 각각 1/'+n+'이에요. 등급은 따로 뽑아요.</p>'+
+      '<div class="rates">'+table+'</div><p>등급이 한 단계 높으면 기본 체력과 공격력이 '+Recruit.step+'배예요. X는 Expert 등급이에요.</p>'+
+      '<p class="note">특정 동료가 X로 나올 확률은 약 '+specific+'%예요. 매번 독립 추첨하며 행운 보정과 확정 횟수는 없어요. 동료와 등급은 이번 원정 동안 유지돼요.</p>'+
+      btn('close','윷뽑기로 돌아가기','primary green'),'odds',true,()=>show(s))
+  }
+  return {tag,tile,show,cast,rates}
 })()

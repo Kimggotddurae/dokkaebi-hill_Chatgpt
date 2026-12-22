@@ -1,9 +1,9 @@
 // node tests/battle.cjs
 const assert=require('node:assert/strict')
-require('./bootstrap.cjs')
+const {trio}=require('./bootstrap.cjs')
 
 // 기술을 준비하는 중에 적이 쓰러져도 회복과 보호막은 살아 있는 아군에게 적용된다.
-const state=Run.fresh()
+const state=trio()
 Run.recruit(state,'monk')
 state.relics=['bead']
 const support=new Battle(state)
@@ -17,7 +17,7 @@ assert(ally.hp>10&&ally.shield>0)
 assert.equal(healer.charge,0)
 assert.equal(monk.charge,0)
 
-const lost=Run.fresh()
+const lost=trio()
 lost.stage=10
 for(let i=0;i<3;i++){
   Run.finish(lost,new Battle(lost).units,false)
@@ -34,7 +34,8 @@ const savedRandom=Math.random
 for(let k=0;k<runs;k++){
   let seed=8930+137*k
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  const s=Run.fresh()
+  // 새 원정의 1인 시작과 이전 저장의 3인 시작을 모두 끝까지 진행한다.
+  const s=k<runs/2?Run.fresh():trio()
   for(let attempt=0;s.status==='ready'&&s.stage<=limit;attempt++){
     assert(attempt<limit+3,'원정이 진행되지 않습니다.')
     const stage=s.stage

@@ -21,11 +21,10 @@ window.Run=(()=>{
   const available=s=>Object.keys(DB.heroes).filter(id=>!s.party.some(p=>p.id===id))
   function fresh(day=''){
     const best=Challenge.best(day)
-    const s={version:3,stage:1,lives:3,gold:120,luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
+    // 처음에는 빈 원정대다. 첫 동료도 다른 동료처럼 무료 윷뽑기로 합류한다.
+    return {version:3,stage:1,lives:3,gold:120,luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
       throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
       day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
-    for(const id of ['hwarang','dosa','mudang'])recruit(s,id)
-    return s
   }
   const save=s=>Challenge.set(Challenge.key(s.day),{...s,auto:false})
   function load(day=''){
