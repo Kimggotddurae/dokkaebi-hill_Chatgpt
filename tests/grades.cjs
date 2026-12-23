@@ -38,7 +38,7 @@ const archer=Run.recruit(old,'archer','B')
 const xp=archer.xp
 Run.save(old)
 const restored=Run.load()
-const card=Recruit.draw(restored,values(0,.99))
+const card=Recruit.draw(restored,values(0,(Recruit.group.indexOf('archer')+.5)/Recruit.group.length))
 assert.equal(card.grade,'E')
 assert.equal(card.kept,'B')
 assert.equal(restored.party.length,1)

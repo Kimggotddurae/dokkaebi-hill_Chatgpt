@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {trio}=require('./bootstrap.cjs')
 
 // 기술을 준비하는 중에 적이 쓰러져도 회복과 보호막은 살아 있는 아군에게 적용된다.
-const state=trio()
+const state=trio(5)
 Run.recruit(state,'monk')
 state.relics=['bead']
 const support=new Battle(state)
@@ -33,7 +33,8 @@ for(const [stage,id] of [[10,'king'],[15,'boar']]){
   const s=Run.fresh('2026-12-22')
   s.stage=stage
   s.relics=[]
-  for(const hero of ['hwarang','dosa','mudang'])Run.recruit(s,hero,'F')
+  const line=id==='boar'?['shield','monk','mudang','herbalist']:['hwarang','dosa','mudang']
+  for(const hero of line)Run.recruit(s,hero,'F')
   const events=[]
   const battle=new Battle(s,{},(type,{u})=>{
     if(u.enemy&&u.boss&&u.id===id)events.push(type)
@@ -61,6 +62,7 @@ for(let k=0;k<runs;k++){
       if(s.party.some(p=>p.hp<Run.health(p)*.55))Village.buy(s,'inn','leaf')
     }
     do{assert(Yut.toss(s))}while(Yut.cost(s)===0)
+    if(Invites.pending(s))assert(Invites.select(s,s.invite.ids[0]))
     assert(Recruit.draw(s))
     assert(s.party.length<=6)
     assert.equal(new Set(s.party.map(p=>p.id)).size,s.party.length)

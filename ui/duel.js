@@ -26,7 +26,7 @@ window.DuelUI=(()=>{
       arena(trial,count)+'<div id="score" role="status"></div>'+
       '<div class="rowBtns duels">'+button(1)+button(2)+'</div>'+
       '<p>한 등급마다 체력과 공격력이 <b>'+Recruit.increase+'%</b>씩 올라요. 각 편에 표시된 수치는 화랑 한 명의 최대 체력과 공격력이에요.</p>'+
-      '<p class="note">레벨 1 화랑끼리 동시에 기본 공격만 주고받아요. 기술·치명타·피해 편차·유물·장비는 제외해요. 원정의 체력과 엽전은 그대로예요.</p>'+
+      '<p class="note">레벨 1 화랑끼리 동시에 기본 공격만 주고받아요. 양쪽에 물리 방어 '+Tactics.get('hwarang').defense+'%를 적용하고 기술·치명타·피해 편차·유물·장비는 제외해요. 원정의 체력과 엽전은 그대로예요.</p>'+
       '<div class="rowBtns">'+btn('challenge','도전과 기록','mini')+btn('close','닫기','mini')+'</div>','duel')
     const scenery=Art.make(400,228)
     scenery.className='duelScenery'

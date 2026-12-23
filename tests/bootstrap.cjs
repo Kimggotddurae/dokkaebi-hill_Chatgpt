@@ -6,13 +6,14 @@ global.localStorage={
   setItem(key,value){entries.set(key,String(value))},
   clear(){entries.clear()}
 }
-const systems=['journey','challenge','recruit','yut','vault','run','village','battle','duel']
+const systems=['journey','challenge','formation','invites','recruit','yut','vault','run','village','tactics','skills','battle','duel']
 require('../data/game.js')
 for(const key of systems)require('../systems/'+key+'.js')
 
 // 세 직업의 상호작용과 기존 저장을 검증하는 테스트 전용 편성.
-function trio(){
+function trio(stage=3){
   const s=Run.fresh()
+  s.stage=stage
   for(const id of ['hwarang','dosa','mudang'])Run.recruit(s,id)
   return s
 }

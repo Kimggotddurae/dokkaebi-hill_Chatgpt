@@ -28,7 +28,7 @@ assert.equal(sum('Economy',4),35)
 const first=Run.fresh()
 t.draw(first,Recruit.draw(first,next(0,.01)),0)
 s.stage=26
-for(const [x,y] of [[.001,.01],[0,.01],[.001,.99]]){
+for(const [x,y] of [[.001,.01],[0,.01],[.001,.46]]){
   let due=Recruit.cost(s),card=Recruit.draw(s,next(x,y))
   t.draw(s,card,due)
 }
@@ -54,7 +54,8 @@ battle.time=1.2
 h.shield=50
 battle.rng=()=>.5
 battle.damage(e,h,100,false)
-assert.equal(h.hp,h.max-50)
+const wound=100-(e.kind==='마법'?h.resist:h.defense)-50
+assert.equal(h.hp,h.max-wound)
 battle.strike(m,e,true)
 const hp=h.hp
 battle.strike(k,e,true)
@@ -71,10 +72,10 @@ t.finish(fresh,battle,false,0)
 t.finish(fresh,battle,false,0)
 assert.equal(JSON.stringify(fresh),before)
 assert.equal(rows.Heroes.length,4)
-assert.equal(rows.Heroes[0][8],50+hp+h.max/2)
+assert.equal(rows.Heroes[0][8],wound+hp+h.max/2)
 assert.equal(rows.Heroes[0][12],2)
 assert.equal(rows.Heroes[1][7],e.max)
-assert.equal(rows.Heroes[2][9],hp-(h.max-50))
+assert.equal(rows.Heroes[2][9],hp-(h.max-wound))
 assert.equal(rows.Heroes[3][10],shield*4)
 assert.equal(rows.Heroes[3][11],1)
 assert.equal(sum('Economy',12),1)
@@ -95,6 +96,7 @@ function play(record){
   const counter=record?GameCounters.create(collect):null
   for(let i=0;run.status==='ready'&&i<45;i++){
     do{Yut.toss(run);counter?.toss(run,false,0)}while(!Yut.cost(run))
+    if(Invites.pending(run))assert(Invites.select(run,run.invite.ids[0]))
     const card=Recruit.draw(run)
     counter?.draw(run,card,0)
     const bonus=Yut.commit(run)

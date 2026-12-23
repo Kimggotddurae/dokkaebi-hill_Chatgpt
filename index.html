@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="ui/privacy.css">
 <link rel="stylesheet" href="ui/hero.css">
 <link rel="stylesheet" href="ui/title.css">
+<link rel="stylesheet" href="ui/formation.css">
+<link rel="stylesheet" href="ui/expedition.css">
 </head>
 <body>
 <section id="titleScreen" aria-labelledby="gameName">
@@ -75,7 +77,7 @@
     <section id="party" class="tray">
       <div class="team">
         <div class="subhead">
-          <span class="tinyDiamond"></span>원정대 <small id="partyCount"></small>
+          <button id="formation" data-action="formation" aria-label="원정대 편성">편성 <small id="partyCount"></small></button>
           <div id="log" aria-live="polite"></div>
           <div id="relics"><span>유물</span><small id="relicCount"></small><div id="treasures"></div></div>
         </div>
@@ -90,19 +92,21 @@
   <div id="shade" hidden><section id="modal" class="tray" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section></div>
   <div id="toast" role="status"></div>
 </main>
-<script src="art/icons.js"></script><script src="art/actors.js"></script><script src="art/landscape.js"></script>
+<script src="art/icons.js"></script><script src="art/classes.js"></script><script src="art/actors.js"></script><script src="art/landscape.js"></script>
 <script src="art/ornaments.js"></script><script src="rendering/throw.js"></script><script src="rendering/flightfx.js"></script><script src="art/yut.js"></script><script src="art/village.js"></script>
 <script src="data/game.js"></script><script src="systems/journey.js"></script><script src="systems/challenge.js"></script>
-<script src="systems/recruit.js"></script><script src="systems/yut.js"></script><script src="systems/vault.js"></script><script src="systems/run.js"></script><script src="systems/battle.js"></script>
+<script src="systems/formation.js"></script><script src="systems/invites.js"></script>
+<script src="systems/recruit.js"></script><script src="systems/yut.js"></script><script src="systems/vault.js"></script><script src="systems/run.js"></script>
+<script src="systems/tactics.js"></script><script src="systems/skills.js"></script><script src="systems/battle.js"></script>
 <script src="systems/village.js"></script><script src="systems/duel.js"></script><script src="systems/audio.js"></script>
 <script src="rendering/yutfx.js"></script><script src="rendering/impact.js"></script><script src="rendering/effects.js"></script><script src="rendering/field.js"></script>
 <script src="rendering/yutspirit.js"></script><script src="rendering/summonfx.js"></script>
-<script src="ui/hud.js"></script><script src="ui/dialogs.js"></script><script src="ui/yut.js"></script><script src="ui/recruit.js"></script><script src="ui/impact.js"></script>
+<script src="ui/hud.js"></script><script src="ui/dialogs.js"></script><script src="ui/yut.js"></script><script src="ui/invites.js"></script><script src="ui/recruit.js"></script><script src="ui/impact.js"></script>
 <script src="ui/vault.js"></script><script src="ui/village.js"></script><script src="ui/challenge.js"></script><script src="ui/duel.js"></script>
 <script src="analytics/config.js"></script><script src="analytics/queue.js"></script>
 <script src="analytics/counters.js"></script><script src="analytics/tracker.js"></script>
 <script src="ui/privacy.js"></script>
-<script src="data/profiles.js"></script><script src="ui/hero.js"></script>
+<script src="data/profiles.js"></script><script src="ui/hero.js"></script><script src="ui/formation.js"></script>
 <script src="art/title.js"></script><script src="ui/title.js"></script>
 <script src="app.js"></script>
 </body></html>

@@ -4,8 +4,12 @@ window.Duel=(()=>{
   function simulate(rank,count){
     const low=Recruit.at(rank).id,high=Recruit.at(rank+1).id
     const s=Run.fresh()
-    s.party=[]
-    for(let i=0;i<count;i++)Run.recruit(s,'hwarang',low)
+    // 대련의 인원은 실제 원정의 첫 고개 제한과 독립적이다.
+    s.stage=2
+    for(let i=0;i<count;i++){
+      const ally=Run.recruit(s,'hwarang',low)
+      ally.xp=0;ally.hp=Run.health(ally)
+    }
     const b=new Battle(s)
     b.rng=()=>.5
     const allies=b.units.filter(u=>!u.enemy)

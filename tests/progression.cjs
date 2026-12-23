@@ -14,7 +14,8 @@ function clearStage(s){
   assert(Village.open(s))
   return result
 }
-const s=trio()
+const s=Run.fresh()
+Run.recruit(s,'hwarang')
 assert(!Village.open(s))
 assert(!Village.buy(s,'hire','archer'))
 assert.equal(s.gold,120)
@@ -39,7 +40,8 @@ assert(!Village.buy(s,'forge','weapon'))
 assert(first.hp===Run.health(first)&&first.hp>hp)
 assert(Run.power(s,first)>damage)
 assert(Village.buy(s,'hire','monk'))
-assert.equal(s.party.at(-1).armor,1)
+assert.equal(s.reserve.at(-1).id,'monk')
+assert.equal(s.reserve.at(-1).armor,1)
 Village.prepare(s,'shop')
 const stock=[...s.stock]
 assert.equal(stock.length,3)
@@ -138,7 +140,7 @@ for(const [stage,expected] of [[1,.5],[2,.95],[3,1.33386125],[10,4.793088],[26,2
 }
 for(let i=1;i<=500;i++)assert(Journey.strength(i+1)>Journey.strength(i))
 
-// 각 등급에서 동일 레벨 화랑 한 명은 패배, 두 명은 한 명이 생존해 이긴다.
+// 각 등급에서 동일 레벨 화랑 한 명은 패배, 두 명은 방어력 적용 후 한 명 이상 생존해 이긴다.
 for(let i=0;i<Recruit.grades.length-1;i++){
   const solo=Duel.simulate(i,1)
   assert(!solo.win)
@@ -152,6 +154,12 @@ for(let i=0;i<Recruit.grades.length-1;i++){
   assert.equal(trial.highPower,Run.power(Run.fresh(),p(trial.high)))
   assert.equal(trial.frames[0].boss,Run.health(p(trial.high)))
   assert.deepEqual(trial.frames[0].troop,Array(2).fill(Run.health(p(trial.low))))
-  assert.equal(trial.frames.at(-1).troop.filter(v=>v>0).length,1)
+  const dr=1-Tactics.get('hwarang').defense/100
+  const hits=Math.ceil(trial.frames[0].boss/(2*Math.round(trial.lowPower*dr)))
+  assert.equal(trial.frames.length,hits+1)
+  const firstHP=trial.frames[0].troop[0]
+  const firstGoneAfter=Math.ceil(firstHP/Math.round(trial.highPower*dr))
+  const survivors=hits>=firstGoneAfter?1:2
+  assert.equal(trial.frames.at(-1).troop.filter(v=>v>0).length,survivors)
 }
 console.log('마을과 강화, 35고개 진행, 기록 추월, 저장 변환, 일일 도전 재현, 대련 20건 통과')

@@ -36,12 +36,17 @@
       s.auto=false;g.go=false
       return RecruitUI.show(s)
     }
+    if(Invites.pending(s)&&!s.auto){
+      g.go=false
+      return RecruitUI.show(s)
+    }
     if(Yut.cost(s)===0)return toss(true)
     const old=s.party.map(p=>Run.level(p))
     // 두 번째 전투부터 남은 무료 뽑기는 전투 시작 때 사용한다.
     g.message=''
     if(s.freeDraw){
       const card=Recruit.draw(s)
+      if(!card){s.auto=false;g.go=false;return RecruitUI.show(s)}
       window.Stats?.event('draw',s,card,0)
       g.message='무료 뽑기 · '+card.grade+' '+DB.heroes[card.id][0]+(card.dup?' 경험치 +1':' 합류!')
       Run.save(s)
@@ -82,7 +87,7 @@
   function buy(id){
     if(Dialogs.current!=='town'||g.mode!=='ready')return
     const tab=$('modal').dataset.tab
-    const before=g.s.gold,owned=g.s.party.some(p=>p.id===id)
+    const before=g.s.gold,owned=Formation.all(g.s).some(p=>p.id===id)
     const msg=Village.buy(g.s,tab,id)
     if(!msg)return
     window.Stats?.event('buy',g.s,tab,id,before-g.s.gold,owned)
@@ -131,9 +136,21 @@
         if(g.mode==='ready')g.timer=0
         if(!s.auto)g.go=false
         $('auto').setAttribute('aria-checked',s.auto)
-        HUD.toast(s.auto?'마을을 건너뛰고 첫 유물을 자동으로 골라요.':'연속 전투를 껐어요.')
+        HUD.toast(s.auto?'마을을 건너뛰고 첫 후보와 첫 유물을 자동 선택해요.':'연속 전투를 껐어요.')
         break
-      case 'summon':if(g.mode==='ready')RecruitUI.show(s);break
+      case 'formation':
+        if(g.mode==='ready'&&s.party.length){g.go=false;g.timer=0;FormationUI.show(s)}
+        break
+      case 'position':case 'inspect':
+        if(g.mode==='ready'&&Dialogs.current==='formation')FormationUI.action(s,action,v,msg=>ready(msg))
+        break
+      case 'summon':if(g.mode==='ready'){g.go=false;g.timer=0;RecruitUI.show(s)}break
+      case 'choose':
+        if(g.mode==='ready'&&Dialogs.current==='summon'&&Invites.select(s,v)){
+          Run.save(s);RecruitUI.show(s)
+          $('modal').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+        }
+        break
       case 'draw':{
         if(g.mode!=='ready'||Dialogs.current!=='summon')return
         const due=Recruit.cost(s)
@@ -224,8 +241,9 @@
         Sounds.play(won?(king||overtook?'final':'win'):'lose')
       }else if(g.mode==='after'&&g.timer>1.45){
         const won=g.b.done==='win'
+        s.report=g.b.report||''
         const result=Run.finish(s,g.b.units,won)
-        let msg=won?'엽전 +'+result.gold+'냥 · 마을 방문 가능':'목숨 −1 · 모두 회복했어요.'
+        let msg=won?'엽전 +'+result.gold+'냥 · 마을 방문 가능':s.report||'목숨 −1 · 모두 회복했어요.'
         if(won&&s.auto&&s.draft.length){
           const first=s.draft[0]
           s.relics.push(first);s.draft=[];Run.save(s)
@@ -236,6 +254,7 @@
           if(s.auto)HUD.toast(msg)
         }
         if(result.passed)msg='이전 최고 기록 추월!'
+        if(!won&&s.report)HUD.toast(s.report+' · 목숨 −1')
         ready(msg)
       }
     }

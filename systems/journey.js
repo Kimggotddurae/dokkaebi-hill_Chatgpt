@@ -6,7 +6,7 @@ window.Journey=(()=>{
   const town=n=>n<=5?names[n-1]:'신선계 '+(n-4)+'천'
   const nextBoss=stage=>10*Math.ceil(stage/10)
   // 첫 네 고개에는 별도 적 편성을 사용한다. 11고개부터는 반복하지 않는다.
-  const opening=['imp slime','slime ghost','imp ghost boar','imp ghost imp slime']
+  const opening=['imp','slime ghost','imp ghost boar','imp ghost imp slime']
   function wave(stage){
     const usual=DB.waves[chapter(stage)-1]
     return opening[stage-1]?[usual[0],opening[stage-1]]:usual

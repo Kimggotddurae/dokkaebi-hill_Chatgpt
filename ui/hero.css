@@ -1,7 +1,8 @@
 /* 동료 카드. 게임의 가상 화면 배율을 따라 확대한다. */
-#modal.heroProfile .content{padding:26px 28px 18px}
+#modal.heroProfile{width:764px;line-height:1.39}
+#modal.heroProfile .content{padding:19px 25px 14px}
 .heroBio,.heroName,.heroType,.heroGrowth,.heroStats span,.heroSkill>div{display:flex;align-items:center}
-.heroBio{display:grid;grid-template-columns:192px 1fr;gap:24px}
+.heroBio{display:grid;grid-template-columns:164px 1fr;gap:24px}
 .heroArt{position:relative;box-shadow:0 0 0 3px #dd9b58,0 0 0 6px #181425}
 .heroArt canvas{width:100%}
 .heroArt:after{content:"";position:absolute;inset:0;background:linear-gradient(#ffe495,#ffe495) 0 0/14px 4px no-repeat,linear-gradient(#ffe495,#ffe495) 0 0/4px 14px no-repeat,linear-gradient(#ffe495,#ffe495) 100% 100%/14px 4px no-repeat,linear-gradient(#ffe495,#ffe495) 100% 100%/4px 14px no-repeat}
@@ -12,29 +13,40 @@
 .heroType{gap:14px;color:#d7c9dd;margin-top:5px}
 .heroType b{font-size:17px;color:#a7f7df;background:#214349;padding:2px 10px}
 #modal .heroBio p{margin:12px 0 0;line-height:1.6}
-.heroGrowth{gap:15px;margin:20px 0 12px;color:#e6d8e4;font-size:17px}
+.heroGrowth{gap:15px;margin:14px 0 10px;color:#e6d8e4;font-size:17px}
 .heroGrowth>div{display:flex;gap:4px;flex:1}
 .heroGrowth i{height:12px;background:#19182a;border:2px solid #63526c;flex:1}
 .heroGrowth .gained{background:#6deed1;border-color:#338881}
 .heroGrowth b{color:var(--gold)}
-.heroStats{display:grid;grid-template-columns:2.15fr 1.15fr .83fr;gap:4px;text-align:center}
-.heroStats>div{display:grid;align-content:center;background:#1d1a2f;padding:10px 4px}
+.heroStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
+.heroStats>div{display:grid;align-content:center;background:#1d1a2f;padding:5px 4px}
 .heroStats span{justify-content:center;gap:6px;font-size:16px;color:#d2c4dc}
 .heroStats canvas{width:22px}
-.heroStats b{display:block;font-size:19px;line-height:1.9}
-.heroStats .hp{height:6px;width:83%;margin:auto}
+.heroStats b{display:block;font-size:19px;line-height:1.5}
+.heroStats .heroLife{display:flex;align-items:center;gap:13px;grid-column:1/-1;padding:7px 13px}
+.heroStats .hp{height:10px;flex:1}
+.heroStats .heroMain{background:#1c3b42}
+.heroStats .heroMain b,.heroStats .heroMain span{color:var(--teal)}
+.heroCounter{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-top:9px;font-size:18px;color:#cef2fc;background:#283552}
+.heroCounter b{flex:none;color:var(--gold)}
+.heroCounter canvas{width:28px}
 .heroStats .heroShield{color:#8ae9ff;margin-top:4px}
 .heroStats.bigValues b{font-size:17px}
-.heroSkill{margin:15px 0 6px;padding:12px 17px;background:#40304a;border:2px solid #765064}
+.heroSkill{margin:9px 0 2px;padding:9px 15px;background:#40304a;border:2px solid #765064}
 .heroSkill>div{gap:10px}
 .heroSkill canvas{width:36px}
 .heroSkill b{margin-left:auto;color:var(--teal);font-size:16px}
 #modal .heroSkill p{margin:7px 0 0}
 .heroProfile .rowBtns{padding:12px 0 4px}
+.vertical #modal.heroProfile{width:750px;line-height:1.55}
+.vertical #modal.heroProfile .content{padding:25px 22px 18px}
+.vertical .heroCounter{font-size:22px;padding-block:14px}
+.vertical .heroStats>div{padding-block:10px}
+.vertical .heroType{font-size:21px;gap:9px}
 .vertical .heroType b,.vertical .heroGrowth,.vertical .heroStats span,.vertical .heroSkill b{font-size:20px}
 .vertical .heroStats b,.vertical .heroSkill h3{font-size:23px}
 .vertical .heroStats canvas{width:26px}
-.tall .heroBio{grid-template-columns:240px 1fr}
+.tall .heroBio{grid-template-columns:192px 1fr}
 .tall .heroName h3{font-size:36px}
 .tall .heroGrowth,.tall .heroStats span,.tall .heroType b,.tall .heroSkill b{font-size:22px}
 .tall .heroSkill h3{font-size:25px}

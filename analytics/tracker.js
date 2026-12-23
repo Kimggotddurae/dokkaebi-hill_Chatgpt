@@ -21,7 +21,12 @@ window.Stats=(()=>{
       return
     }
     queue=StatsQueue.create(config)
-    counters=GameCounters.create(queue.add)
+    // 현재 공개 수신기 3.1은 기존 여섯 이름만 허용한다. 미지원 직업 통계로 전송 묶음 전체가 거부되지 않도록 한다.
+    const supported=new Set(['화랑','도사','무녀','승려','아기 범','궁수'])
+    counters=GameCounters.create((sheet,row)=>{
+      if((sheet==='Gacha'||sheet==='Heroes')&&!supported.has(row[2]))return
+      queue.add(sheet,row)
+    })
     counters.visit()
     timer=setInterval(flush,90000)
   }

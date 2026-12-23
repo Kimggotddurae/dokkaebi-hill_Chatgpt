@@ -8,7 +8,7 @@ window.TitleUI=(()=>{
       const saved=save&&[1,2,3].includes(save.version)&&(!day||save.day===day)
       button.querySelector('span').textContent=saved?'이어하기':'Game Start'
       $('titleSave').textContent=saved?(day?'오늘의 도전':'무한 원정')+'  ·  '+save.stage+'고개'+
-        (save.status==='lost'?'  ·  원정 결과':'  ·  동료 '+save.party.length+'명'):''
+        (save.status==='lost'?'  ·  원정 결과':'  ·  동료 '+(save.party.length+(save.reserve?.length||0))+'명'):''
     }
     function resize(){
       const ratio=screen.clientWidth/Math.max(1,screen.clientHeight)

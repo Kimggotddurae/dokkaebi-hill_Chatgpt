@@ -26,7 +26,7 @@ for(const day of ['','2026-04-05']){
   assert.deepEqual(Run.load(day),JSON.parse(JSON.stringify(s)))
 }
 
-// 네 가락의 배치 여섯 가지가 각각 다른 동료다. 등급은 배치와 관계없이 같은 확률표로 판정한다.
+// 네 가락의 배치 여섯 가지가 각각 다른 병종이다. 등급은 배치와 관계없이 같은 확률표로 판정한다.
 const patterns=new Set()
 for(const [index,id] of Recruit.group.entries()){
   const faces=Recruit.faces(id)
@@ -36,7 +36,7 @@ for(const [index,id] of Recruit.group.entries()){
   for(let k=0;k<1000;k++){
     const s=Run.fresh()
     s.stage=26 // 모든 등급이 열리는 첫 고개
-    const card=Recruit.draw(s,values((k+.5)/1000,(index+.5)/6))
+    const card=Recruit.draw(s,values((k+.5)/1000,(index+.5)/Recruit.group.length))
     assert.equal(card.id,id)
     assert.equal(card.grade,Recruit.sample(k).id)
   }
@@ -65,6 +65,8 @@ const results={}
 for(const [i,id] of heroes.entries()){
   const s=Run.fresh()
   for(const stage of [1,2]){
+    // 이미 무료 선택을 마친 뒤 재시도에서 일반 뽑기가 중복된 최악의 경우를 재현한다.
+    if(stage===2){assert(Invites.pending(s));s.invite=null}
     const card=Recruit.draw(s,values(.999,(i+.5)/heroes.length))
     assert.equal(card.id,id)
     assert.equal(card.grade,'F')

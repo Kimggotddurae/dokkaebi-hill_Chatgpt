@@ -23,9 +23,18 @@ window.Effects=(()=>{
       add('speck',x,y,.2+Math.random()*(dirt?.63:.29),{color:palette[i%palette.length],vx:Math.cos(a)*v,vy:dirt?-v:Math.sin(a)*v-23,gravity:dirt?160:95,size:1+Math.random()*2,dirt})
     }
   }
-  function emit(type,{u,v,total,crit,special,block,t,light}){
+  function emit(type,{u,v,total,crit,special,block,t,light,text}){
     const x=v.x,y=v.y-15*v.scale,tx=u.x,ty=u.y-14*u.scale
     const color=u.enemy?'#b864fc':DB.heroes[u.id][9]
+    if(type==='tactic'){
+      const tint=text==='회피'?'#b9efff':text==='돌진!'?'#ffbf86':text==='중독'?'#d7a0ff':'#a1ffe6'
+      tag(text,Math.max(46,Math.min(354,x)),v.y-32*v.scale-24,tint,11)
+      if(text==='돌진 차단'||text==='주문 차단'){
+        add('ring',x,v.y,.46,{size:32,color:tint})
+        sparks(x,y,10,['#79edff','#a1ffe6','#fff'])
+        play('dash')
+      }
+    }
     if(type==='orb'){const arrow=u.id==='archer';add(arrow?'arrow':'orb',tx,ty,t,{color,v});play(arrow?'dash':'magic')}
     if(type==='hit'){
       const f=styles[crit?'crit':'hit']

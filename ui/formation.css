@@ -1,0 +1,70 @@
+/* 전열은 주홍, 후열은 비취. 문자는 색상과 별개로 행과 직업을 표시한다. */
+#modal.formation{width:830px;line-height:1.28}
+#modal.formation .content{padding:15px 24px 19px}
+.recon,.formationCount,.rankLine,.placeCard,.formationActions,.reconFoes{display:flex;align-items:center}
+.recon{position:relative;isolation:isolate;gap:12px;justify-content:space-between;overflow:hidden;min-height:78px;padding:8px 15px;border:2px solid #93715a;box-shadow:0 0 0 3px #191326}
+.recon>canvas,.recon:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 75%;z-index:-2}
+.recon:before{content:"";z-index:-1;background:linear-gradient(90deg,#171429ee,#241933d9 58%,#24193335 98%)}
+.reconText{display:grid;gap:4px;text-shadow:1px 2px #120d20}
+.reconText b{font-size:21px;color:var(--gold)}
+.reconText span{font-size:17px;line-height:1.45;text-wrap:pretty}
+.reconFoes{justify-content:flex-end;flex:none;margin-top:5px;padding-right:4px}
+.reconFoes span{display:flex;transform:scaleX(-1);filter:drop-shadow(0 4px #28172980)}
+.reconFoes canvas{width:54px;animation:watchFoemen 1.6s var(--delay) ease-in-out infinite}
+@keyframes watchFoemen{0%,75%,100%{translate:0}35%{translate:0 -5px}}
+.formationCount{gap:12px;padding:12px 0 8px}
+.formationCount b{color:#ffe293;font-size:20px}
+.formationCount span{margin-left:auto;font-size:16px;color:#d3c7dd}
+.rankLine{--line:#f39567;--tab:#783c39;--seat:#482e3c;gap:9px;margin-bottom:9px}
+.rankLine.rear{--line:#7edac1;--tab:#245353;--seat:#203644;margin-bottom:0}
+.rankLine>b{display:grid;place-items:center;align-self:stretch;flex:0 0 60px;font-size:19px;color:var(--line);background:var(--tab);border:2px solid var(--line);text-shadow:1px 2px #211522;clip-path:var(--cut)}
+.placeCard{position:relative;justify-content:center;flex:1;min-width:0;height:86px;background:var(--seat);border:2px solid color-mix(in srgb,var(--line) 64%,#211c33);box-shadow:0 0 0 2px #171325,inset 0 3px #ffffff0c,inset 0 -4px #19132650;gap:8px}
+.placeCard>span{display:grid;gap:5px;text-align:left}
+.placeCard b{font-size:20px;white-space:nowrap}
+.placeCard canvas{width:68px;filter:drop-shadow(0 4px #1b172eaa)}
+.placeCard small{font-size:16px;color:var(--line);white-space:nowrap}
+.placeCard strong{position:absolute;right:5px;top:4px;font-size:16px;background:#1b152a;padding:0 4px}
+.placeCard.noHero{flex-direction:column;gap:0;border-style:dashed;background:#211e32}
+.placeCard.noHero b{font-size:26px;color:var(--line)}
+.placeCard.chosen{background:#633d24;border-color:#fff3a9;box-shadow:0 0 0 3px #ed993d,inset 0 0 0 2px #986029;z-index:1}
+.placeCard.chosen small{color:var(--gold)}
+.placeCard.chosen canvas{animation:pickHero .27s ease-out}
+@keyframes pickHero{30%{translate:0 -6px}}
+.reserveList{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;--line:#b69cca;--seat:#39334b}
+.reserveList .placeCard{flex-direction:column;gap:1px;height:79px}
+.reserveList .placeCard b{font-size:16px}
+.reserveList .placeCard canvas{width:51px}
+.reserveList .placeCard strong{font-size:14px;top:2px;right:2px}
+.reserveEmpty{display:grid;place-items:center;height:60px;color:#c8bdd9;font-size:17px;border:2px dashed #5c4f68}
+.tacticTip{background:#1b182c;color:#ebe1f1;margin:12px 0;min-height:50px;padding:13px;text-align:center;font-size:17px}
+.tacticTip b{color:var(--teal)}
+.formationActions{gap:12px}
+.formationActions button{flex:1;height:49px}
+.formationActions .primary.green{height:49px}
+.formationActions .mini:disabled{opacity:.5}
+.vertical #modal.formation{width:752px}
+.vertical #modal.formation .content{padding:20px}
+.vertical .recon{min-height:140px}
+.vertical .reconText b,.vertical .formationCount b{font-size:26px}
+.vertical .reconText span,.vertical .formationCount span,.vertical .reserveEmpty{font-size:21px}
+.vertical .reconFoes{display:grid;grid-template-columns:repeat(2,auto)}
+.vertical .reconFoes:has(span:nth-child(5)){grid-template-columns:repeat(3,auto)}
+.vertical .reconFoes canvas{width:60px}
+.vertical .formationCount{padding:15px 0 10px}
+.vertical .rankLine>b{font-size:22px}
+.vertical .rankLine .placeCard{flex-direction:column;height:142px;gap:2px}
+.vertical .placeCard>span{text-align:center;gap:3px}
+.vertical .placeCard b{font-size:23px}
+.vertical .placeCard small,.vertical .placeCard strong,.vertical .reserveList .placeCard b{font-size:20px}
+.vertical .rankLine .placeCard canvas{width:76px}
+.vertical .reserveList .placeCard{height:108px}
+.vertical .reserveList .placeCard canvas{width:64px}
+.vertical .reserveList .placeCard strong{font-size:17px}
+.vertical .reserveEmpty{height:90px}
+.vertical .tacticTip{font-size:22px;padding:15px 11px;margin:14px 0}
+.vertical .formationActions button,.vertical .formationActions .primary.green{height:66px;font-size:24px}
+.tall .rankLine .placeCard{height:164px}
+.tall .rankLine .placeCard canvas{width:86px}
+.tall .reserveList .placeCard{height:124px}
+.tall .reserveList .placeCard canvas{width:76px}
+.tall .formationActions button,.tall .formationActions .primary.green{height:76px;font-size:27px}

@@ -8,7 +8,7 @@ window.Run=(()=>{
   function syncGradeStep(s){
     const before=s.gradeStep??4.55
     if(before===Recruit.step)return
-    for(const p of s.party){
+    for(const p of Formation.all(s)){
       const previous=maxHP(p,before**Recruit.detail(p.grade).rank)
       const next=health(p)
       p.hp=p.hp>0?Math.max(1,Math.round(next*Math.min(1,p.hp/previous))):0
@@ -28,13 +28,13 @@ window.Run=(()=>{
   const grow=(p,xp)=>improve(p,{xp:p.xp+xp})
   function recruit(s,id,grade='F'){
     const p={id,grade,armor:s.armor,xp:Math.floor((s.stage-1)*.95)}
-    p.hp=health(p);s.party.push(p);return p
+    p.hp=health(p);return Formation.add(s,p)
   }
-  const available=s=>Object.keys(DB.heroes).filter(id=>!s.party.some(p=>p.id===id))
+  const available=s=>Object.keys(DB.heroes).filter(id=>!Formation.all(s).some(p=>p.id===id))
   function fresh(day=''){
     const best=Challenge.best(day)
     // 처음에는 빈 원정대다. 첫 동료도 다른 동료처럼 무료 윷뽑기로 합류한다.
-    return {version:3,gradeStep:Recruit.step,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],relics:day?[Challenge.dailyGift(day)]:[],
+    return {version:3,gradeStep:Recruit.step,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],reserve:[],invite:null,report:'',relics:day?[Challenge.dailyGift(day)]:[],
       throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
       day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
   }
@@ -43,8 +43,14 @@ window.Run=(()=>{
     const s=Challenge.get(Challenge.key(day))
     if(s?.version===3&&s.day===day){
       s.vault=Vault.restore(s.vault)
+      const legacy=!Array.isArray(s.reserve)
+      Formation.restore(s)
       syncGradeStep(s)
+      s.report=typeof s.report==='string'&&/^[가-힣0-9 ·]{1,50}$/.test(s.report)?s.report:''
+      if(legacy&&s.access&&s.party.length<Formation.cap(s.stage))Invites.unlock(s)
+      else Invites.refill(s)
       s.best=Math.max(s.best,Challenge.best(day))
+      if(legacy)save(s) // 최초 변환 때 열린 후보는 다시 접속해도 유지한다.
       return s
     }
     if(!day&&[1,2].includes(s?.version)){
@@ -60,6 +66,7 @@ window.Run=(()=>{
         upgraded.status='ready';upgraded.stage=11;upgraded.arrival=true
       }
       upgraded.access=upgraded.stage>1&&upgraded.status==='ready'
+      Formation.restore(upgraded)
       Challenge.record(upgraded);save(upgraded)
       return upgraded
     }
@@ -85,6 +92,7 @@ window.Run=(()=>{
       if(level(p)>before)promoted.push(names(p))
       p.hp=won?Math.min(health(p),p.hp+Math.ceil(health(p)*(s.relics.includes('gourd')?.36:.18))):health(p)
     }
+    s.invite=null
     s.throws=[];s.freeDraw=true;s.receipt=null;s.stock=[]
     s.access=won;s.arrival=won&&!s.auto
     let passed=false
@@ -92,6 +100,7 @@ window.Run=(()=>{
     else{
       if(s.stage%2===0&&s.relics.length<5)s.draft=stock(s,'relic').slice(0,3)
       s.stage++
+      Invites.unlock(s)
       passed=Challenge.record(s)
     }
     save(s);return {gold,interest,promoted,passed}
