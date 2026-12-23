@@ -170,33 +170,48 @@ window.Sounds = (() => {
     tone(fx,t,.18,v*.31,hz(n)*2.02)
   }
 
-  function toss(t,{duration=window.ThrowTiming.battle,reduce=false,summon=false}={}) {
-    // 윷점과 영입에서 같은 회전·착지 비율을 쓴다. 소리마다 바람 샘플의 다른 구간을
-    // 지정해 던지는 순간 게임의 난수를 더 쓰지 않는다.
+  // 마지막 한 가락이 다가오며 소리가 높아진다. 공중에 멎는 짧은 틈 뒤에 착지음을 낸다.
+  // 윷·모 여부와 관계없이 같은 소리를 쓰고, 결과를 알리는 음악은 기존 판정에 맡긴다.
+  function lastStick(focus,land) {
+    const gap=land-focus
+    noise(fx,focus+.04*gap,.52*gap,.21,290,3100,.42*gap,.18)
+    tone(fx,focus+.11*gap,.42*gap,.049,198,596)
+    noise(fx,land-.27*gap,.28*gap,.24,2900,410,.16*gap,.41)
+    tone(fx,land,.19,.215,168,62)
+    tone(fx,land+.012,.074,.066,890,1450,'triangle')
+  }
+
+  function toss(t,{plan=window.ThrowTiming.quick,duration=plan.duration,reduce=false,summon=false}={}) {
+    // 영입과 윷점 모두 그림의 투척 시각을 쓴다. 바람의 샘플 위치를 지정해 게임 난수를 쓰지 않는다.
     if(reduce){
       tone(fx,t+duration*.86,.072,.098,710,456,'triangle')
       return
     }
-    const {swishes,landings,rebound}=window.ThrowTiming
-    // 손을 박차는 저음과 영입 때만 올라가는 세 음. 모든 조합에 같은 예고음을 낸다.
-    tone(fx,t+duration*.042,.14,.105,196,75,'triangle')
+    const {landings,rebound}=plan
+    const at=phase=>t+phase*duration
+    const release=at(plan.release)
+    const flight=at(landings[0])-release
+    // 처음 세 개가 닿을 때까지는 네 번째 착지 시각에 영향을 받지 않는다.
+    const swishes=ThrowTiming.swishes.map(f=>t+f*ThrowTiming.battle)
+    noise(fx,t,release-t+.02,.12,460,1720,(release-t)*.76,.61)
+    tone(fx,release,.14,.144,206,74,'triangle')
     if(summon){
-      for(const [i,n] of [62,69,74].entries())pluck(fx,t+duration*swishes[i],n,.12)
-      noise(fx,t+duration*.65,.3*duration,.115,320,3800,.22*duration,.33)
+      for(const [i,n] of [62,69,74].entries())pluck(fx,swishes[i],n,.12)
+      noise(fx,at(.65),.3*duration,.115,320,3800,.22*duration,.33)
     }
-    for(const [i,phase] of swishes.entries()){
-      const at=t+phase*duration
+    for(const [i,when] of swishes.entries()){
       // 위로 갈수록 밝아지는 짧은 바람과, 조금 늦게 지나가는 낮은 바람.
-      noise(fx,at,.15*duration,.20+i*.026,2480+i*570,535,.043,i*.22)
-      noise(fx,at+.012,.14*duration,.138,930+i*90,215,.031,.17+i*.23)
+      noise(fx,when,.30*flight,.20+i*.026,2480+i*570,535,.043,i*.22)
+      noise(fx,when+.012,.28*flight,.138,930+i*90,215,.031,.17+i*.23)
     }
+    if(plan.dramatic)lastStick(at(plan.focus),at(landings[3]))
     for(const [i,phase] of landings.entries()){
-      const at=t+phase*duration, pitch=[660,825,730,920][i]
+      const when=at(phase), pitch=[660,825,730,920][i]
       // 나무가 부딪히는 첫 소리, 높은 배음, 한 번 튀고 닿는 작은 소리.
-      tone(fx,at,.095,.168,pitch,pitch*.62,'triangle')
-      tone(fx,at,.045,.057,pitch*2.4,pitch*2.06)
-      noise(fx,at,.054,.135,1850,465,.002,.08+.16*i)
-      tone(fx,at+rebound*duration,.043,.046,pitch*1.12,pitch*.72,'triangle')
+      tone(fx,when,.095,.168,pitch,pitch*.62,'triangle')
+      tone(fx,when,.045,.057,pitch*2.4,pitch*2.06)
+      noise(fx,when,.054,.135,1850,465,.002,.08+.16*i)
+      tone(fx,when+rebound*duration,.043,.046,pitch*1.12,pitch*.72,'triangle')
     }
   }
 

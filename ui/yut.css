@@ -54,3 +54,4 @@
 
 /* 세로 배치에서 위로 솟은 윷이 전장 테두리 뒤에 잘리지 않게 한다. */
 .vertical #machine{z-index:1}
+#mat.lastStick~#info{color:#acfaff;text-shadow:0 2px #241631,0 0 10px #00aef0;font-weight:bold}

@@ -118,7 +118,9 @@
 | rendering/flightfx.js | silk의 두 팔레트로 주홍색과 청록색 궤적을 바꿉니다. impact는 가락별 착지 파문과 먼지를 그립니다. |
 | rendering/summonfx.js · ui/summonfx.css | paper의 한 글자는 부적 한 칸입니다. colors의 r은 붉은 획, 점은 투명 칸입니다. flame은 불꽃 세 장, summonArrival은 입장 동작입니다. |
 | rendering/yutspirit.js · ui/yut.css | sprite와 palettes는 윷판을 도는 불씨의 도트와 색입니다. collect와 deliver는 실제 누적 항목까지 아이콘을 보냅니다. |
-| rendering/throw.js | turns는 회전 수, placement의 peak와 land는 가락별 높이와 착지 시점입니다. 소리와 그림에 같은 시각을 씁니다. |
+| rendering/throw.js | turns는 기본 회전 수, placement의 tipX와 tipY는 궤도의 꼭짓점입니다. contacts와 slam으로 착지 시점을 정하며 소리와 그림에 같은 시각을 씁니다. |
+| rendering/focusfx.js | 속도선, 마지막 한 가락의 푸른 소용돌이, 착지 파문과 윷판 진동을 그립니다. gold와 blue 팔레트에서 색을 바꿉니다. |
+| art/yut.js의 makeSeal | 마지막 면을 가리는 부적입니다. glyph의 # 한 칸이 가로세로 2도트이며 색은 palette에서 바꿉니다. |
 | data/profiles.js · ui/hero.js · ui/hero.css | 동료 소개, 특성, 정보 카드. 기술과 수치는 data/game.js와 전투 규칙을 따릅니다. |
 | art/village.js | 320×88 마을 전경. skies, leaves, tiles에서 하늘과 나무, 기와 색을 바꿉니다. |
 | art/landscape.js · art/ornaments.js | 400×228 전장과 지역별 배색, 한옥, 나무, 지붕과 로고 |
@@ -157,6 +159,7 @@ node tests/matchups.cjs
 node tests/difficulty.cjs
 node tests/tracker.cjs
 node tests/throw.cjs
+node tests/hybrid.cjs
 node tests/opening.cjs
 node tests/formation.cjs
 node tests/tactics.cjs

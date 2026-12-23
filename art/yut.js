@@ -136,6 +136,25 @@
     return g.canvas;
   }
 
+  // 마지막 가락의 면을 가리는 청색 부적. 물음표는 한 칸씩 고칠 수 있다.
+  function makeSeal(){
+    const g=canvas(thickness,length)
+    g.drawImage(makeStick(true),0,0)
+    const palette=['#102043','#30e6fe','#1776aa','#163b72','#fffbd3']
+    for(const [i,c] of palette.slice(0,4).entries()){
+      g.fillStyle=c
+      g.fillRect(i+1,i+9,14-i*2,42-i*2)
+    }
+    const glyph=['.###.','#...#','....#','...#.','..#..','.....','..#..']
+    g.fillStyle=palette[4]
+    glyph.forEach((line,y)=>[...line].forEach((k,x)=>{if(k==='#')g.fillRect(3+2*x,23+2*y,2,2)}))
+    for(const y of [17,42]){
+      g.fillStyle=palette[1];g.fillRect(5,y,6,2);g.fillRect(7,y-2,2,6)
+      g.fillStyle=ivory;g.fillRect(7,y,2,2)
+    }
+    return g.canvas
+  }
+
   function makeShadow(stick) {
     const g=canvas(thickness,length);
     g.drawImage(stick,0,0);
@@ -182,14 +201,15 @@
     ctx.rotate(angle);
     const scale=shadow?1-.36*air:1;
     ctx.scale(width*scale,height*scale);
-    const row=Number(Boolean(face)!==Boolean(turned))
+    // 착지 전에는 중립적인 회전 면만 보인다. 세 번째 착지에서 부적이 나타난다.
+    const row=m.hidden?(m.sealed?2:Number(!!turned)):Number(Boolean(face)!==Boolean(turned))
     ctx.drawImage(shadow?silhouette:rolls[row][3+(m.faceStep||0)],-thickness/2,-length/2);
     ctx.restore();
   }
-  window.paintYut=function paintYut(ctx,faces=[true,false,false,true],p=1,opt={}){
+  window.paintYut=function paintYut(ctx,faces=[true,false,false,true],p=1,opt={},plan){
     if(!mat) {
       mat=makeMat();
-      const sticks=[makeStick(false),makeStick(true)];
+      const sticks=[makeStick(false),makeStick(true),makeSeal()];
       rolls=sticks.map(sprite=>Array.from({length:7},(_,i)=>sideFrame(sprite,i-3)));
       silhouette=makeShadow(sticks[1]);
     }
@@ -199,23 +219,30 @@
     ctx.imageSmoothingEnabled=false;
     ctx.clearRect(0,0,width,height);
     ctx.translate(space.side,space.top);
-    ctx.drawImage(mat,0,0);
-    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce,opt.fx));
-    layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
+    const cue=plan||ThrowTiming.quick,fx=opt.fx||{},t=p*cue.duration
     const flying=!opt.reduce&&p>0&&p<1
-    if(flying&&opt.fx?.particles!==false){
+    if(flying)FocusFx.board(ctx,t,cue,fx)
+    ctx.drawImage(mat,0,0);
+    if(flying)FocusFx.launch(ctx,t,cue,fx)
+    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce,fx,cue));
+    layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
+    if(flying&&fx.particles!==false){
       // 2장의 짧은 잔상. 동작 줄이기와 파편 설정을 그대로 따른다.
       layout.forEach((m,i)=>{
-        if(m.air<.25)return
+        if(m.air<.25||m.focus>.4)return
         for(const [delay,alpha] of [[.031,.13],[.016,.26]]){
           ctx.globalAlpha=alpha*m.air
-          draw(ctx,motion(i,p-delay,space,false,opt.fx),i,faces[i],false)
+          draw(ctx,motion(i,p-delay/cue.duration,space,false,fx,cue),i,faces[i],false)
         }
       })
       ctx.globalAlpha=1
     }
-    if(flying)FlightFx.draw(ctx,layout,p,space,opt.fx)
-    layout.forEach((m,i)=>draw(ctx,m,i,faces[i],false));
+    if(flying)FlightFx.draw(ctx,layout,p,space,fx,cue)
+    layout.forEach((m,i)=>{
+      if(flying&&m.focus)FocusFx.focus(ctx,m,t,fx)
+      draw(ctx,m,i,faces[i],false)
+    })
+    if(flying)FocusFx.strike(ctx,t,cue,fx)
     if(opt.reduce&&p>0&&p<1) {
       // 네 칸이 하나씩 차는 정적인 진행 표시
       for(let i=0;i<4;i++){

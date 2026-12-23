@@ -16,9 +16,13 @@ window.YutUI=(()=>{
     target.classList.add('gain')
     YutSpirit.collect(target,g.time)
   }
-  function paint(s,p=1){
+  function paint(s,p=1,plan){
     const reveal=opt.reduce ? .86 : .32
-    paintYut(context,s.throws.at(p<reveal?-2:-1),p,opt)
+    paintYut(context,s.throws.at(p<reveal?-2:-1),p,opt,plan)
+    if(plan?.dramatic&&p>=plan.focus&&p<plan.landings[3]&&!$('mat').classList.contains('lastStick')){
+      $('mat').classList.add('lastStick')
+      $('info').textContent='마지막 한 가락!'
+    }
   }
   // 아래에는 직전 증가량을, 전장 위에는 지금까지 쌓인 실제 합을 표시한다.
   const rewardNames={attack:'공격력',shield:'보호막',heal:'회복',xp:'경험치',gold:'엽전'}
@@ -39,7 +43,8 @@ window.YutUI=(()=>{
           '<strong>+'+total[key]+units[key]+'</strong></span>'
       }).join('')
     }else out.replaceChildren()
-    if(busy)info.textContent=opt.reduce?'윷점을 보는 중…':'윷가락이 날아오릅니다'
+    if(busy)info.textContent=opt.reduce?'윷점을 보는 중…':
+      $('mat').classList.contains('lastStick')?'마지막 한 가락!':'윷가락이 날아오릅니다'
     else if(!latest)info.innerHTML='윷·모가 나오면 <b>한 번 더!</b>'
     else{
       const change=gain?'+'+gain+units[kind]:'최대'
@@ -53,7 +58,8 @@ window.YutUI=(()=>{
     if(!idle||g.paused||!row||opt.reduce){YutFx.cancel();YutSpirit.clear()}
     const combo=busy?0:streak(s)
     const button=$('toss')
-    paint(s,busy?0:1)
+    if(!busy)$('mat').classList.remove('lastStick')
+    paint(s,busy?Math.min(1,g.timer/g.throwPlan.duration):1,busy?g.throwPlan:null)
     $('mat').classList.toggle('lucky',!!row?.extra)
     $('mat').classList.toggle('chain',combo>1)
     $('streak').textContent=row?.extra?

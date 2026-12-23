@@ -27,8 +27,9 @@
     if(g.mode!=='ready'||g.paused||!Yut.toss(g.s))return
     window.Stats?.event('toss',g.s,!go,due)
     Run.save(g.s)
+    g.throwPlan=ThrowTiming.plan(g.s.throws.at(-1),opt)
     g.mode='toss';g.timer=0;g.go=go;draw()
-    Sounds.play('toss',{duration:ThrowTiming.battle,reduce:opt.reduce})
+    Sounds.play('toss',{plan:g.throwPlan,duration:g.throwPlan.duration,reduce:opt.reduce})
   }
   function battle(){
     const s=g.s
@@ -208,10 +209,10 @@
       const revealTime=Yut.last(s)?.extra ? 1.05 : .48
       if((g.go&&g.timer>revealTime)||(s.auto&&g.timer>(s.access&&!s.throws.length?2.4:1.35)))battle()
     }else if(g.mode==='toss'){
-      const p=Math.min(1,g.timer/ThrowTiming.battle)
-      YutUI.paint(s,p)
+      const p=Math.min(1,g.timer/g.throwPlan.duration)
+      YutUI.paint(s,p,g.throwPlan)
       if(p>=1){
-        g.mode='ready';g.timer=0
+        g.mode='ready';g.timer=0;g.throwPlan=null
         const row=Yut.last(s)
         const chain=s.throws.length>1&&Yut.result(s.throws.at(-2)).extra
         Sounds.play(row.extra?(chain?'combo':'jackpot'):s.throws.length>1?'pair':'coin')
