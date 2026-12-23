@@ -13,12 +13,15 @@ window.Journey=(()=>{
   }
   const reward=s=>40+Math.min(s.stage,60)*2+(s.relics.includes('bag')?35:0)+(s.stage%5===0?45:0)
   // 첫 두 고개는 F 동료 한 명으로 돌파할 수 있게 유지한다.
-  // 이후 등급 차이가 35%인 원정에서 검증한 곡선을 체력과 공격력에 함께 쓴다.
+  // 기존 성장 곡선에 곱하는 체력·공격력 배율은 3고개 1.83, 10고개 1.48, 22고개부터 1.78이다.
+  // 배율이 낮아지는 초반에도 적의 실제 능력치는 고개마다 오른다.
   function strength(stage){
     if(stage===1)return .5
     if(stage===2)return .95
     const k=stage-2
-    return (1+.25*k)*(1+.033*k)**2
+    const base=(1+.25*k)*(1+.033*k)**2
+    const factor=1.83-.05*Math.min(7,stage-3)+.025*Math.max(0,Math.min(12,stage-10))
+    return base*factor
   }
   function foe(stage,id){
     const [name,base,power,cd,range,speed]=DB.foes[id]

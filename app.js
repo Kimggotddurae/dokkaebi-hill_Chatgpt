@@ -109,6 +109,7 @@
     switch(action){
       case 'rules':YutUI.rules(s);break
       case 'help':Dialogs.help();break
+      case 'matchups':MatchupUI.show();break
       case 'settings':Dialogs.settings(g);break
       case 'privacy':PrivacyUI.consent();break
       case 'survey':PrivacyUI.survey(s);break

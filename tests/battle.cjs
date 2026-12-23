@@ -33,8 +33,8 @@ for(const [stage,id] of [[10,'king'],[15,'boar']]){
   const s=Run.fresh('2026-12-22')
   s.stage=stage
   s.relics=[]
-  const line=id==='boar'?['shield','monk','mudang','herbalist']:['hwarang','dosa','mudang']
-  for(const hero of line)Run.recruit(s,hero,'F')
+  // 강화된 보스가 강타를 준비하는 동안 전열을 유지할 수 있도록 수비·치유 2명씩 배치한다.
+  for(const hero of ['shield','monk','mudang','herbalist'])Run.recruit(s,hero,'E')
   const events=[]
   const battle=new Battle(s,{},(type,{u})=>{
     if(u.enemy&&u.boss&&u.id===id)events.push(type)

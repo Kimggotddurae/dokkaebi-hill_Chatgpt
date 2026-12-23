@@ -135,7 +135,10 @@ assert.equal(Challenge.best(tomorrow),0)
 assert.equal(Challenge.best(''),10)
 
 // 초반 보호 구간과 새 곡선의 경계, 전장 반복 후의 성장을 확인한다.
-for(const [stage,expected] of [[1,.5],[2,.95],[3,1.33386125],[10,4.793088],[26,22.478848]]){
+for(const [stage,expected] of [
+  [1,.5],[2,.95],[3,2.4409660875],[9,6.3758814075],[10,7.09377024],
+  [11,8.22810477125],[21,26.71284052125],[22,29.429808],[23,31.887020125],[26,40.01234944]
+]){
   assert(Math.abs(Journey.strength(stage)-expected)<1e-8,'적 성장 수치 '+stage)
 }
 for(let i=1;i<=500;i++)assert(Journey.strength(i+1)>Journey.strength(i))
