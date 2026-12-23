@@ -4,7 +4,10 @@
 #formation:after{content:'›';color:#aaffea}
 #formation:disabled{box-shadow:none;background:#342c42;color:var(--gold)}
 #formation:disabled:after{visibility:hidden}
-.vertical #formation{height:36px;padding:0 10px;gap:7px}
+.vertical #formation{height:36px;padding:0 6px;gap:5px;font-size:21px}
+.vertical #formation small{font-size:18px}
+.vertical #formation:after{display:none}
+.vertical #party .subhead{gap:4px}
 #crew .closedSlot{flex-direction:column;line-height:1.05;font-size:13px;gap:6px;background:#211c2f;color:#a898a5;border:1px solid #584c60}
 #crew .closedSlot:before{content:'';width:11px;height:8px;background:#9a8490;box-shadow:0 -5px 0 -2px #433847,0 -7px 0 -2px #9a8490,0 2px #181524}
 #crew .closedSlot:after{display:none}

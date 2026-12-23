@@ -15,7 +15,7 @@ window.HUD=(()=>{
   }
   function roster(s,idle){
     const cap=Formation.cap(s.stage)
-    $('partyCount').textContent=s.party.length+' / '+cap+(s.reserve.length?' · 대기 '+s.reserve.length:'')
+    $('partyCount').textContent=s.party.length+'/'+cap+(s.reserve.length?' 대기'+s.reserve.length:'')
     $('formation').disabled=!idle||!s.party.length
     $('relicCount').textContent=s.relics.length+' / 5'
     $('crew').innerHTML=Array.from({length:6},(_,i)=>{
