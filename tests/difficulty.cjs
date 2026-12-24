@@ -1,4 +1,4 @@
-// 적의 체력·공격력만 바뀐다. 같은 출전 상태에서 윷 보상만 달리해 자동 전투를 비교한다.
+// 기존 요괴의 성장 곡선과 혼성전 배치를 확인하고, 같은 편성에서 윷 보상만 바꿔 전투를 비교한다.
 const assert=require('node:assert/strict')
 require('./bootstrap.cjs')
 
@@ -16,14 +16,36 @@ for(const [stage,factor] of [[1,1],[2,1],[3,1.83],[5,1.73],[10,1.48],[15,1.605],
   }
 }
 
+// 첫 2고개와 매 5번째 고개에서 만나는 보스는 그대로다.
+const roles=new Set()
+for(let stage=1;stage<=30;stage++){
+  const wave=Journey.wave(stage)[1]
+  if(stage<=2){
+    assert.equal(wave,stage===1?'imp':'slime ghost')
+  }else if(stage%5===0){
+    assert.equal(wave,DB.waves[Journey.chapter(stage)-1][1])
+  }else{
+    const ids=wave.split(' ')
+    assert(ids.some(Rivals.has)&&ids.some(id=>DB.foes[id]))
+    for(const id of ids.filter(Rivals.has)){
+      const u=Journey.foe(stage,id)
+      const [, ,hp,power]=DB.heroes[id]
+      assert.equal(u.max,Math.round(hp*Journey.strength(stage)*.52))
+      assert.equal(u.power,power*Journey.strength(stage)*.39)
+      roles.add(Tactics.foe(id).type)
+    }
+  }
+}
+assert.equal(roles.size,6)
+
 function fight(s){
   const b=new Battle(s,Yut.commit(s))
   while(!b.done&&b.time<66)b.tick(1/60)
   assert(['win','lose'].includes(b.done))
   return b
 }
-// 무료 영입·첫 후보·첫 유물로 도달한 6고개 첫 시도. 도전 날짜, 목숨, 동료와 전투 난수를 고정한다.
-const s=Run.fresh('2026-12-06')
+// 무료 무작위 영입·첫 유물로 도달한 6고개 첫 시도. 도전 날짜, 목숨, 동료와 전투 난수를 고정한다.
+const s=Run.fresh('2026-12-08')
 assert(Recruit.draw(s))
 while(s.status==='ready'){
   s.auto=true
@@ -36,7 +58,8 @@ while(s.status==='ready'){
 }
 assert.equal(s.stage,6)
 const hp=Math.round(100*s.party.reduce((n,p)=>n+p.hp,0)/s.party.reduce((n,p)=>n+Run.health(p),0))
-assert.equal(hp,87)
+assert.deepEqual(s.party.map(p=>p.id),['monk','archer','crossbow','shield'])
+assert.equal(hp,98)
 const results={}
 for(const [label,masks] of Object.entries({'도':[1],'개':[3],'모+도':[0,1],'윷+도':[15,1]})){
   const twin=structuredClone(s)
@@ -45,4 +68,4 @@ for(const [label,masks] of Object.entries({'도':[1],'개':[3],'모+도':[0,1],'
   results[label]=fight(twin).done
 }
 assert.deepEqual(results,{'도':'lose','개':'win','모+도':'win','윷+도':'win'})
-console.log('적 능력치, 6고개 체력 87% 동일 편성·윷별 승패 검증 통과',results)
+console.log('요괴·적군 6병종 능력치, 6고개 체력 98% 동일 편성·윷별 승패 검증 통과',results)

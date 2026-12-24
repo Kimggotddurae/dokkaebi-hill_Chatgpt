@@ -81,9 +81,9 @@ window.Art=(()=>{
   }
   async function logo(){
     const c=document.querySelector('#logo').getContext('2d')
-    await document.fonts.load('bold 24px G','도깨비 고개')
+    await document.fonts.load('bold 24px G','돗가비 고개')
     const stamp=make(145,36),g=stamp.getContext('2d')
-    g.font='bold 24px G';g.textBaseline='middle';g.fillText('도깨비 고개',0,17,114)
+    g.font='bold 24px G';g.textBaseline='middle';g.fillText('돗가비 고개',0,17,114)
     const data=g.getImageData(0,0,145,36).data
     // 글꼴을 한 번 도트로 고정한 뒤 외곽선과 금박을 입힌다.
     for(let [extra,dy,col] of [[2,2,'#100e20'],[2,0,'#221624'],[1,2,'#96462b'],[1,0,'#552737'],[0,0,null]]){

@@ -34,23 +34,25 @@ window.Run=(()=>{
   function fresh(day=''){
     const best=Challenge.best(day)
     // 처음에는 빈 원정대다. 첫 동료도 다른 동료처럼 무료 윷뽑기로 합류한다.
-    return {version:3,gradeStep:Recruit.step,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],reserve:[],invite:null,report:'',relics:day?[Challenge.dailyGift(day)]:[],
+    return {version:3,gradeStep:Recruit.step,stage:1,lives:3,gold:120,vault:Vault.empty(),luck:5,party:[],reserve:[],report:'',relics:day?[Challenge.dailyGift(day)]:[],
       throws:[],freeDraw:true,receipt:null,draft:[],status:'ready',stock:[],kill:0,auto:false,
       day,best,target:best,rolls:{},access:false,arrival:false,weapon:0,armor:0}
   }
   const save=s=>Challenge.set(Challenge.key(s.day),{...s,auto:false})
   function load(day=''){
     const s=Challenge.get(Challenge.key(day))
+    // 예전의 미사용 후보 지명은 버리고 무료권, 영입 영수증 및 다른 추첨 순서는 보존한다.
+    const hadInvite=s&&(Object.hasOwn(s,'invite')||(s.rolls&&Object.hasOwn(s.rolls,'invite')))
+    if(hadInvite)delete s.invite
+    if(s?.rolls)delete s.rolls.invite
     if(s?.version===3&&s.day===day){
       s.vault=Vault.restore(s.vault)
       const legacy=!Array.isArray(s.reserve)
       Formation.restore(s)
       syncGradeStep(s)
       s.report=typeof s.report==='string'&&/^[가-힣0-9 ·]{1,50}$/.test(s.report)?s.report:''
-      if(legacy&&s.access&&s.party.length<Formation.cap(s.stage))Invites.unlock(s)
-      else Invites.refill(s)
       s.best=Math.max(s.best,Challenge.best(day))
-      if(legacy)save(s) // 최초 변환 때 열린 후보는 다시 접속해도 유지한다.
+      if(legacy||hadInvite)save(s)
       return s
     }
     if(!day&&[1,2].includes(s?.version)){
@@ -92,7 +94,6 @@ window.Run=(()=>{
       if(level(p)>before)promoted.push(names(p))
       p.hp=won?Math.min(health(p),p.hp+Math.ceil(health(p)*(s.relics.includes('gourd')?.36:.18))):health(p)
     }
-    s.invite=null
     s.throws=[];s.freeDraw=true;s.receipt=null;s.stock=[]
     s.access=won;s.arrival=won&&!s.auto
     let passed=false
@@ -100,7 +101,6 @@ window.Run=(()=>{
     else{
       if(s.stage%2===0&&s.relics.length<5)s.draft=stock(s,'relic').slice(0,3)
       s.stage++
-      Invites.unlock(s)
       passed=Challenge.record(s)
     }
     save(s);return {gold,interest,promoted,passed}

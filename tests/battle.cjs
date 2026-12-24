@@ -27,7 +27,7 @@ for(let i=0;i<3;i++){
 }
 assert.equal(lost.status,'lost')
 
-// 고용과 승급으로 보스를 강타 전에 쓰러뜨릴 수도 있다.
+// 영입과 승급으로 보스를 강타 전에 쓰러뜨릴 수도 있다.
 // 별도의 고정 편성으로 실제 공격 대기와 강타 발동을 두 보스 모두 검증한다.
 for(const [stage,id] of [[10,'king'],[15,'boar']]){
   const s=Run.fresh('2026-12-22')
@@ -57,14 +57,13 @@ for(let k=0;k<runs;k++){
     assert(attempt<limit+3,'원정이 진행되지 않습니다.')
     const stage=s.stage
     if(Village.open(s)){
-      const missing=Run.available(s)
-      if(missing.length)Village.buy(s,'hire',missing[0])
       if(s.party.some(p=>p.hp<Run.health(p)*.55))Village.buy(s,'inn','leaf')
+      for(const id of ['weapon','armor'])Village.buy(s,'forge',id)
     }
     do{assert(Yut.toss(s))}while(Yut.cost(s)===0)
-    if(Invites.pending(s))assert(Invites.select(s,s.invite.ids[0]))
     assert(Recruit.draw(s))
-    assert(s.party.length<=6)
+    if(stage>1&&s.party.length<Formation.cap(stage)&&s.gold>=Recruit.price)assert(Recruit.draw(s))
+    assert(s.party.length<=Formation.cap(stage))
     assert.equal(new Set(s.party.map(p=>p.id)).size,s.party.length)
 
     const b=new Battle(s,Yut.commit(s),(type,{u})=>{
@@ -95,6 +94,18 @@ for(let k=0;k<runs;k++){
 }
 Math.random=savedRandom
 assert(cleared>=11,'10고개를 넘은 후 11고개도 이겨야 합니다.')
-for(const id of Object.keys(DB.heroes))assert(heroes.has(id),id+' 기술 미발동')
+// 희귀 직업의 낮은 추첨 확률과 별개로 모든 직업의 기술 자동 발동을 검증한다.
+for(const id of Object.keys(DB.heroes)){
+  const s=Run.fresh('2026-12-21')
+  s.stage=5
+  Run.recruit(s,id,'E')
+  const support=['monk','mudang','spear','archer'].filter(name=>name!==id).slice(0,3)
+  for(const ally of support)Run.recruit(s,ally)
+  const b=new Battle(s,{},(type,{u})=>{
+    if(type==='skill'&&!u.enemy&&u.id===id)heroes.add(u.id)
+  })
+  while(!b.done&&b.time<20&&!heroes.has(id))b.tick(1/60)
+  assert(heroes.has(id),id+' 기술 미발동')
+}
 for(const id of ['boar','king'])assert(bosses.has(id),id+' 원정 중 보스 공격 미발동')
 console.log('자동전투 통과',{runs,battles,cleared,heroes:[...heroes],bosses:[...bosses]})

@@ -6,8 +6,9 @@ global.localStorage={
   setItem(key,value){entries.set(key,String(value))},
   clear(){entries.clear()}
 }
-const systems=['journey','challenge','formation','invites','recruit','yut','vault','run','village','tactics','skills','battle','duel']
+const systems=['matchup','rivals','journey','challenge','formation','recruit','yut','vault','run','village','tactics','skills','arts','battle','duel']
 require('../data/game.js')
+require('../data/jobs.js')
 for(const key of systems)require('../systems/'+key+'.js')
 
 // 세 직업의 상호작용과 기존 저장을 검증하는 테스트 전용 편성.

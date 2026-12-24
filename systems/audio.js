@@ -1,4 +1,4 @@
-// 도깨비 고개 소리. 음원 파일 없이 짧은 현, 북, 나무, 쇠울림을 합성한다.
+// 돗가비 고개 소리. 음원 파일 없이 짧은 현, 북, 나무, 쇠울림을 합성한다.
 window.Sounds = (() => {
   'use strict'
   let ctx, music, fx, string, air, timer

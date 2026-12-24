@@ -71,7 +71,7 @@ window.HUD=(()=>{
     $('summon').innerHTML=RecruitUI.tile(s,idle)
     $('log').textContent=g.paused?'일시 정지':battling?g.message||'자동 전투 중':idle?g.message||(empty?'첫 동료를 뽑아 보세요!':s.stage===1&&!s.throws.length?'첫 고개를 넘으면 마을이 열려요!':''):''
     $('start').disabled=busy||g.mode==='after'
-    $('start').innerHTML=g.paused?icon('play')+'계속하기':battling?icon('pause')+'일시 정지':busy?'준비 중':empty?icon('toss')+'첫 동료 뽑기':Invites.pending(s)&&!s.auto?icon('toss')+'동료 선택':icon('fight')+'전투 시작'
+    $('start').innerHTML=g.paused?icon('play')+'계속하기':battling?icon('pause')+'일시 정지':busy?'준비 중':empty?icon('toss')+'첫 동료 뽑기':icon('fight')+'전투 시작'
     $('cover').innerHTML=g.paused?btn('pause',icon('play')+' 계속하기','resume'):''
     roster(s,idle);hp(g);Art.fill()
   }

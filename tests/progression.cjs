@@ -14,6 +14,10 @@ function clearStage(s){
   assert(Village.open(s))
   return result
 }
+function drawOrdinary(s,id){
+  const seq=[.99,(Jobs.ordinary.indexOf(id)+.5)/Jobs.ordinary.length]
+  return Recruit.draw(s,()=>seq.shift(),()=>.2)
+}
 const s=Run.fresh()
 Run.recruit(s,'hwarang')
 assert(!Village.open(s))
@@ -24,13 +28,17 @@ assert(s.arrival)
 assert.equal(s.gold,162)
 assert.equal(Journey.town(Journey.tier(s.stage)),'초가마을')
 assert(!Village.buy(s,'hire','unknown'))
+assert.deepEqual(Village.offers(s,'hire').map(o=>o.id),['hwarang'])
+assert(!Village.buy(s,'hire','archer'))
+assert.equal(s.gold,162)
+assert.equal(drawOrdinary(s,'archer').grade,'F')
 assert(Village.buy(s,'hire','archer'))
 assert.equal(s.party.at(-1).grade,'E')
 assert(!Village.buy(s,'hire','archer'))
 assert(Village.buy(s,'hire','hwarang'))
 assert.equal(s.party[0].grade,'E')
 assert(!Village.buy(s,'forge','weapon'))
-assert.equal(s.gold,12)
+assert.equal(s.gold,42)
 s.gold=10000
 const [first]=s.party
 const hp=Run.health(first),damage=Run.power(s,first)
@@ -39,7 +47,10 @@ assert(Village.buy(s,'forge','weapon'))
 assert(!Village.buy(s,'forge','weapon'))
 assert(first.hp===Run.health(first)&&first.hp>hp)
 assert(Run.power(s,first)>damage)
+assert(!Village.buy(s,'hire','monk'))
+assert.equal(drawOrdinary(s,'monk').grade,'F')
 assert(Village.buy(s,'hire','monk'))
+assert.equal(s.reserve.at(-1).grade,'E')
 assert.equal(s.reserve.at(-1).id,'monk')
 assert.equal(s.reserve.at(-1).armor,1)
 Village.prepare(s,'shop')
@@ -115,7 +126,7 @@ function daily(noise){
   const shop=Run.stock(s)
   Run.save(s)
   const resume=Run.load(day)
-  for(const ch of ['yut','draw','shop']){
+  for(const ch of ['yut','draw','summon','shop']){
     assert.equal(Challenge.rng(resume,ch)(),Challenge.rng(s,ch)())
   }
   const b=new Battle(s,Yut.commit(s),()=>{if(noise)Math.random()})

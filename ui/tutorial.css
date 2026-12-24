@@ -1,0 +1,13 @@
+/* 게임판 자체 배율과 분리해 세로 화면에서도 읽을 수 있게 한다. */
+#learn,#endPractice,#skipLesson{padding:8px 13px;font:bold clamp(14px,2.2vh,18px) G,sans-serif;color:#ffedb3;background:#231c37;border:2px solid #f3bc69;box-shadow:0 3px #151125}
+#learn,#endPractice{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:50}
+#lesson{position:fixed;inset:0;z-index:1000;pointer-events:none}
+#spot{position:absolute;box-shadow:0 0 0 100vmax #090619ae;outline:3px solid #ffe681;animation:guidePulse 1.15s ease-in-out infinite}
+@keyframes guidePulse{50%{outline-color:#ff9e44;outline-offset:3px}}
+#lessonCard{position:absolute;width:min(365px,94vw);padding:13px 15px;color:#fffcdf;background:#271f3e;border:2px solid #eaba6d;box-shadow:0 0 0 3px #151022,0 7px #120c21bd;text-align:left;font:clamp(15px,2.05vh,18px)/1.4 G,sans-serif;word-break:keep-all}
+#lessonCard>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#lessonTitle{display:block;color:#ffe589;font-size:1.2em}
+#lessonHint{margin:5px 0 9px}
+#lessonIndex{color:#9ce9da}
+#skipLesson{pointer-events:auto;font-size:.92em;padding:5px 10px;border:1px solid #8f83aa;color:#f5eaff;box-shadow:none}
+@media(max-height:460px){#lessonCard{width:min(470px,94vw);padding:6px 10px;font-size:14px}#lessonHint{margin:3px 0 5px}#skipLesson{padding:3px 9px}}

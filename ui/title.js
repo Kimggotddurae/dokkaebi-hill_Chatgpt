@@ -35,7 +35,7 @@ window.TitleUI=(()=>{
       enter()
     }
     function key(e){
-      if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Enter','Space'].includes(e.code))start(e)
+      if(e.target!==$('learn')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Enter','Space'].includes(e.code))start(e)
     }
     button.addEventListener('click',start,{once:true})
     window.addEventListener('resize',resize)
@@ -43,7 +43,7 @@ window.TitleUI=(()=>{
     document.addEventListener('keydown',key)
     label();resize()
     frame=requestAnimationFrame(animate)
-    document.fonts.load('bold 38px G','도깨비 고개').then(()=>{
+    document.fonts.load('bold 38px G','돗가비 고개').then(()=>{
       TitleArt.lettering($('titleWord'))
       $('gameName').classList.add('painted')
     }).catch(()=>{})

@@ -49,3 +49,18 @@ window.HeroProfiles={
     story:'길 잃은 혼을 집까지 바래다주느라 늘 저승 문이 닫힐 때쯤 돌아가요.'
   }
 }
+
+Object.assign(HeroProfiles,{
+  blade:{role:'검사',trait:'두 번 베기',icon:'fight',scene:1,story:'우물에 비친 달을 베었더니 반달 두 개가 떠올랐대요.'},
+  biseong:{role:'귀신 장수',trait:'저항 관통',icon:'fight',scene:7,story:'하룻밤에 귀신을 부려 다리를 놓았어요. 지금도 밤마다 돌을 하나씩 옮겨요.'},
+  guard:{role:'방패병',trait:'앞줄 호위',icon:'scroll',scene:3,story:'둥근 팽배를 들고 빗속을 달려요. 뒤따르는 강아지는 비 한 방울 맞지 않지요.'},
+  haetae:{role:'수호신',trait:'정화와 보호',icon:'bead',scene:5,story:'나쁜 기운을 한입에 삼켜요. 가끔 딸꾹질과 함께 푸른 불꽃이 새어 나와요.'},
+  scout:{role:'사냥꾼',trait:'약한 적 추격',icon:'leaf',scene:2,story:'숲에서 자란 사냥꾼이에요. 발소리만 듣고도 다친 짐승을 알아본대요.'},
+  goblin:{role:'탈꾼',trait:'보호막 훔치기',icon:'bead',scene:6,story:'탈을 쓰고 덩실덩실 한 바퀴 돌면 남의 갑옷이 제 몸에 딱 맞아요.'},
+  crossbow:{role:'쇠뇌병',trait:'방어 관통',icon:'fight',scene:3,story:'대장간 심부름을 하다 남은 쇳조각으로 연달아 두 발 쏘는 쇠뇌를 만들었어요.'},
+  sunbow:{role:'신궁',trait:'필중 사격',icon:'flower',scene:1,story:'새벽마다 해를 향해 활시위를 당겨요. 화살이 떨어지는 곳에서 아침이 시작된대요.'},
+  talisman:{role:'부적술사',trait:'기술 지연',icon:'scroll',scene:9,story:'느릿느릿 글을 쓰는 선비예요. 부적에 붙잡힌 적도 덩달아 굼떠져요.'},
+  dragon:{role:'물의 정령',trait:'전체 물결',icon:'bead',scene:4,story:'용이 될 날을 기다리며 매일 연못에서 파도 만드는 연습을 해요.'},
+  medic:{role:'침술사',trait:'두 명 치료',icon:'leaf',scene:2,story:'장터에서 작은 침통을 든 의원을 찾아보세요. 앓던 이도 방긋 웃게 된대요.'},
+  seonnyeo:{role:'하늘의 의원',trait:'치료와 보호',icon:'flower',scene:8,story:'구름을 한 올씩 풀어 비단을 짜요. 가장 아픈 이에게 첫 자락을 덮어 줘요.'}
+})

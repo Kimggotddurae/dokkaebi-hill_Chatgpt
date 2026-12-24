@@ -68,3 +68,7 @@
 .tall .reserveList .placeCard{height:124px}
 .tall .reserveList .placeCard canvas{width:76px}
 .tall .formationActions button,.tall .formationActions .primary.green{height:76px;font-size:27px}
+.reconFoes .enemyFlag:after{content:"";position:absolute;top:-5px;left:3px;background:#fc3743;width:13px;height:13px;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #ffc269,0 0 0 2px #551425}
+.rivalReport{padding:6px 10px;color:#ffeedb;background:#402237;font-size:17px;word-break:keep-all}
+.rivalReport b{color:#ffb07d;margin-right:8px}
+.vertical .rivalReport{font-size:22px}

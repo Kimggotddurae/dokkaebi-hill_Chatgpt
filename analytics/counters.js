@@ -72,10 +72,10 @@ window.GameCounters=(()=>{
         hp.set(v,v.hp)
         if(source)source.dealt+=loss
         if(target)target.taken+=loss
-      }else if(type==='heal'&&target){
+      }else if(type==='heal'&&hp.has(v)){
         // 매듭으로 살아난 경우에도 다음 타격의 기준 체력을 갱신한다.
         hp.set(v,v.hp)
-        if(source)source.heal+=total
+        if(source&&target)source.heal+=total
       }else if(type==='guard'&&source)source.shield+=total
       else if(type==='skill'&&source)source.skills++
       else if(type==='death'&&target)target.death=time

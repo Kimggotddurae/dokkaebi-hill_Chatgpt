@@ -82,6 +82,7 @@ window.Field=(()=>{
         const w=23
         const bx=Math.round(u.x-w/2),by=Math.round(u.y-ht-6)-(u.id==='ghost'?5:0)
         const coversFace=units.some(other=>other!==u&&other.hp>0&&Math.abs(other.x-u.x)<22&&Math.abs(by+2-(other.y-other.scale*20))<11*other.scale)
+        if(u.rival)Insignia(c,bx+w-2,by-3)
         if(coversFace)continue
         c.fillStyle='#292132';c.fillRect(bx,by,w,5)
         c.fillStyle='#622e40';c.fillRect(bx+1,by+1,w-2,3)

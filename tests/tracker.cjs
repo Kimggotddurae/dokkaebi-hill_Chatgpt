@@ -30,8 +30,8 @@ try{
   for(const sheet of ['Gacha','Heroes']){
     assert.deepEqual(collect(sheet).map(row=>row[2]),['화랑','도사','무녀','승려','아기 범','궁수'])
   }
-  assert.equal(collect('Stages').length,24)
-  assert.equal(collect('Economy').filter(row=>row[3]===40).length,12)
+  assert.equal(collect('Stages').length,2*Recruit.group.length)
+  assert.equal(collect('Economy').filter(row=>row[3]===40).length,Recruit.group.length)
 }finally{Stats.setConsent(false)}
 assert.ok(!Stats.enabled())
-console.log('수신기 3.1 허용 직업 6종, 직업 12종 공통 통계, 미동의·철회 및 무전송 검증 통과')
+console.log('수신기 3.1 허용 직업 6종, 직업 24종 공통 통계, 미동의·철회 및 무전송 검증 통과')

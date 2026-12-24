@@ -215,7 +215,7 @@ window.TitleArt=(()=>{
   function lettering(canvas){
     const c=canvas.getContext('2d'),font=Art.make(240,62),g=font.getContext('2d')
     g.font='bold 38px G';g.textBaseline='middle';g.textAlign='center'
-    g.fillText('도깨비 고개',120,30,211)
+    g.fillText('돗가비 고개',120,30,211)
     const a=g.getImageData(0,0,240,62).data
     const pixel=(x,y)=>a[(y*240+x)*4+3]>110
     for(const [r,offset,color] of [[4,4,'#17132e'],[4,0,'#17132e'],[3,0,'#b45532'],[2,1,'#441b29'],[1,0,'#682637'],[0,0,null]]){

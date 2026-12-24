@@ -35,7 +35,7 @@ window.Effects=(()=>{
         play('dash')
       }
     }
-    if(type==='orb'){const arrow=u.id==='archer';add(arrow?'arrow':'orb',tx,ty,t,{color,v});play(arrow?'dash':'magic')}
+    if(type==='orb'){const arrow=['archer','crossbow','sunbow'].includes(u.id);add(arrow?'arrow':'orb',tx,ty,t,{color,v});play(arrow?'dash':'magic')}
     if(type==='hit'){
       const f=styles[crit?'crit':'hit']
       const tint=block===total?'#92efff':crit?'#ffda44':v.enemy?'#fff6d7':'#ffa28b'
@@ -73,7 +73,7 @@ window.Effects=(()=>{
     }
     if(type==='bolt'){add('bolt',x,y,.37);play('magic')}
     if(type==='skill'){
-      const text=u.enemy?'대지 울림':DB.heroes[u.id][7]
+      const text=u.boss?'대지 울림':(u.rival?'적 ':'')+DB.heroes[u.id][7]
       tag(text,tx,ty-24,u.enemy?'#ff9d7c':color,11)
       add('ring',tx,u.y,.44,{size:27,color})
     }

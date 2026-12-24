@@ -19,7 +19,7 @@ window.HeroUI=(()=>{
     const next=level>=3?h[0]+'에서 전직 완료':'Lv.3에 '+h[1]+' 전직'
     return '<div class="heroBio"><div class="heroArt" aria-hidden="true"></div><div>'+
       '<div class="heroName"><h3>'+Run.names(p)+'</h3><b>Lv.'+level+'</b><span>'+RecruitUI.tag(Recruit.detail(p.grade).id)+' 등급</span></div>'+
-      '<div class="heroType">'+type+' · '+(h[5]>=100?'원거리':'근거리')+' '+kind+'<b>특성 · '+info.trait+'</b></div>'+
+      '<div class="heroType">'+(Jobs.rare(p.id)?'희귀 · ':'')+type+' · '+(h[5]>=100?'원거리':'근거리')+' '+kind+'<b>특성 · '+info.trait+'</b></div>'+
       '<p>'+info.story+'</p></div></div>'+
       '<div class="heroGrowth">경험치 '+xp+' / 3 <div aria-hidden="true">'+
       [0,1,2].map(n=>'<i class="'+(n<xp?'gained':'')+'"></i>').join('')+'</div><b>'+next+'</b></div>'
@@ -36,13 +36,17 @@ window.HeroUI=(()=>{
       cell('물리 공격',physical,'',base.kind==='물리')+cell('마법 공격',magic,'',base.kind==='마법')+
       cell('물리 방어',base.defense,'%')+cell('마법 방어',base.resist,'%')+
       cell('행동 속도',base.speed)+cell('명중',base.accuracy)+cell('회피',base.evade)+cell('치명타',Run.crit(s),'%')+'</div>'+
-      '<div class="heroCounter">'+icon('scroll')+'<b>전술</b><span>'+base.counter+'</span></div>'
+      '<div class="heroCounter">'+icon('scroll')+'<b>전술</b><span>'+base.counter+'<br>추가 피해 · '+MatchupBonus.label(base.type)+'</span></div>'
   }
   function skill(s,p,live,info){
     const h=DB.heroes[p.id]
     const turn=!live?'기본 공격 3회 후 자동 발동':
       !live.hp?'전투 불능':live.charge>=3?'다음 공격에 발동':'기본 공격 '+(3-live.charge)+'회 후 발동'
     const buffs=[]
+    if(Jobs.rare(p.id)){
+      const paired=Jobs.byRole.find(row=>row[3]===p.id)[2]
+      buffs.push('희귀 · '+DB.heroes[paired][0]+'보다 기본 체력과 공격력이 약 '+Jobs.bonus+'% 높아요.')
+    }
     if(!live&&s.relics.includes('bead'))buffs.push('용왕의 구슬 · 첫 기술은 기본 공격 2회 후 발동')
     if(s.relics.includes('fan'))buffs.push('바람 부채 · 기술 효과 +50%')
     return '<div class="heroSkill"><div>'+icon(info.icon)+'<h3>'+h[7]+'</h3><b>'+turn+'</b></div>'+

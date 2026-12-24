@@ -9,7 +9,7 @@ window.Journey=(()=>{
   const opening=['imp','slime ghost','imp ghost boar','imp ghost imp slime']
   function wave(stage){
     const usual=DB.waves[chapter(stage)-1]
-    return opening[stage-1]?[usual[0],opening[stage-1]]:usual
+    return Rivals.wave(stage,opening[stage-1]?[usual[0],opening[stage-1]]:usual)
   }
   const reward=s=>40+Math.min(s.stage,60)*2+(s.relics.includes('bag')?35:0)+(s.stage%5===0?45:0)
   // 첫 두 고개는 F 동료 한 명으로 돌파할 수 있게 유지한다.
@@ -24,6 +24,7 @@ window.Journey=(()=>{
     return base*factor
   }
   function foe(stage,id){
+    if(Rivals.has(id))return Rivals.foe(stage,id,strength(stage))
     const [name,base,power,cd,range,speed]=DB.foes[id]
     const boss=id==='king'||(chapter(stage)===5&&id==='boar')
     const m=strength(stage)

@@ -6,9 +6,15 @@ const finish=(s,won=true)=>{
   s.draft=[]
 }
 const day='2026-12-23'
+// 등급·직업 난수와 윷을 고정해 칸이 열려도 중복과 신규 영입을 모두 재현한다.
+function draw(s,id,grade=.99){
+  const pool=Jobs.rare(id)?Jobs.unusual:Jobs.ordinary
+  const values=[grade,(pool.indexOf(id)+.5)/pool.length]
+  return Recruit.draw(s,()=>values.shift(),()=>Jobs.rare(id)?0:.2)
+}
 function start(){
   const s=Run.fresh(day)
-  assert.equal(Recruit.draw(s).grade,'F')
+  assert.equal(draw(s,'hwarang').grade,'F')
   assert.ok(Recruit.firstReady(s))
   assert.equal(Recruit.draw(s),null)
   assert.equal(new Battle(s).units.length,2)
@@ -19,37 +25,42 @@ for(const stage of [2,3,4,5,6,7,8,9,10]){
   finish(s)
   assert.equal(s.stage,stage)
   assert.equal(Formation.cap(stage),[1,2,3,3,4,4,5,5,6,6][stage-1])
-  const gift=[2,3,5,7,9].includes(stage)
-  assert.equal(Invites.pending(s),gift)
-  if(!gift)continue
-  const {ids}=s.invite,gold=s.gold,rolls={...s.rolls}
-  assert.equal(new Set(ids).size,3)
-  assert.ok(ids.every(id=>Run.available(s).includes(id)))
-  assert.equal(Invites.select(s,s.party[0].id),false)
-  assert.equal(Recruit.draw(s),null)
-  assert.ok(Invites.select(s,ids[1]))
-  assert.deepEqual(s.rolls,rolls)
-  Run.save(s)
-  s=Run.load(day)
-  assert.deepEqual(s.invite,{stage,ids,choice:ids[1]})
-  assert.equal(Recruit.draw(s).id,ids[1])
+  assert.ok(s.freeDraw&&!Object.hasOwn(s,'invite'))
+  const gold=s.gold
+  // 이 고개에서 첫 무료 뽑기로 미보유 동료가 나오면 빈 출전 칸을 채운다.
+  const id=Run.available(s)[0]
+  assert.equal(draw(s,id).id,id)
   assert.equal(s.gold,gold)
   assert.equal(s.party.length,Formation.cap(stage))
   assert.equal(new Set(s.party.map(p=>p.slot)).size,s.party.length)
-  assert.ok(!s.freeDraw&&!s.invite)
+  assert.ok(!s.freeDraw)
 }
 assert.equal(s.party.length,6)
+// 같은 동료가 계속 나와도 정원을 자동으로 채우거나 다른 직업을 보장하지 않는다.
+for(const auto of [false,true]){
+  s=start()
+  s.auto=auto
+  while(s.stage<9){
+    finish(s)
+    const {xp}=s.party[0]
+    const card=draw(s,'hwarang')
+    assert.ok(card.dup)
+    assert.equal(s.party[0].xp,xp+1)
+    assert.equal(Formation.all(s).length,1)
+    assert.equal(Recruit.cost(s),40)
+  }
+}
+// 출전이 가득 찼을 때의 대기, 중복, 교대 및 부상 보존
 s=start()
 finish(s)
-const [first,second,third]=s.invite.ids
-Invites.select(s,first)
-assert.ok(Village.buy(s,'hire',first))
-assert.deepEqual(s.invite.ids.slice(0,2),[second,third])
-assert.ok(!s.invite.ids.includes(first)&&!Invites.chosen(s))
-Invites.select(s,second)
-assert.equal(Recruit.draw(s,()=>0).id,second)
+assert.equal(draw(s,'spear').id,'spear')
+const second='sunbow'
+assert.equal(draw(s,second,0).id,second)
 assert.equal(s.reserve[0].id,second)
 assert.equal(s.reserve[0].grade,'E')
+const xp=s.reserve[0].xp
+assert.equal(draw(s,second).kept,'E')
+assert.equal(s.reserve[0].xp,xp+1)
 assert.ok(Formation.move(s,'r0','2'))
 const out=s.party[0],key=String(out.slot)
 assert.equal(Formation.move(s,'r0',key),'')
@@ -61,27 +72,27 @@ s.throws=[[true,true,true,false]]
 Yut.commit(s)
 finish(s,false)
 assert.deepEqual(s.reserve[0],copy)
-assert.equal(s.invite,null)
-assert.ok(!Invites.pending(s))
+assert.ok(s.freeDraw&&!Object.hasOwn(s,'invite'))
 assert.equal(Formation.move(s,key,'bench'),'')
 assert.ok(Formation.move(s,String(s.party[0].slot),'bench'))
 assert.equal(Formation.move(s,'r1','5'),'')
 Run.save(s)
 assert.equal(Formation.at(Run.load(day),'5').id,second)
+// 이전 버전에서 지명한 미보유 후보가 있어도 무료·재화·도전 기록을 보존하고 새 규칙을 쓴다.
 s=start()
 finish(s)
-s.auto=true
-const expected=s.invite.ids[0]
-assert.equal(Recruit.draw(s).id,expected)
-for(const left of [2,1,0]){
-  const t=start()
-  finish(t)
-  while(Run.available(t).length>left)Run.recruit(t,Run.available(t)[0])
-  Invites.refill(t)
-  assert.equal(t.invite?.ids.length||0,left)
-  assert.equal(Invites.pending(t),left>0)
-}
-// 이전 저장의 초과 인원, 부상, 등급과 최초 후보를 보존한다.
+s.invite={stage:2,ids:['spear','archer','dosa'],choice:'spear'}
+s.rolls={invite:23,draw:17,yut:18}
+Run.save(s)
+const restored=Run.load(day)
+assert.equal(restored.freeDraw,true)
+assert.equal(restored.gold,s.gold)
+assert.deepEqual(restored.party,s.party)
+assert.deepEqual(restored.rolls,{draw:17,yut:18})
+assert.ok(!Object.hasOwn(restored,'invite'))
+assert.deepEqual(Challenge.get(Challenge.key(day)),restored)
+assert.ok(draw(restored,'hwarang').dup)
+// 이전 저장의 초과 인원, 부상과 등급 보존
 s=start()
 s.stage=5
 for(const id of Run.available(s).slice(0,3))Run.recruit(s,id,'B')
@@ -102,9 +113,8 @@ s=Run.fresh()
 Recruit.draw(s)
 finish(s)
 delete s.reserve
-delete s.invite
 Run.save(s)
 const migrated=Run.load()
-assert.ok(Invites.pending(migrated))
-assert.deepEqual(migrated.invite,Run.load().invite)
-console.log('1→6명 정원, 후보 유지·고용·소진, 자동 선택, 교대·대기·재도전, 이전 원정 변환 통과')
+assert.ok(migrated.freeDraw&&!Object.hasOwn(migrated,'invite'))
+assert.deepEqual(migrated,Run.load())
+console.log('1→6명 정원, 새 칸·자동·대기 중복, 교대·부상, 이전 지명과 저장 변환 통과')

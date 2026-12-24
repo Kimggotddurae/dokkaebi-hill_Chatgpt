@@ -20,7 +20,15 @@ function advance(b,until=66){
   assert(b.units.every(a=>Number.isFinite(a.x+a.y+a.hp+a.shield)&&a.hp>=0&&a.hp<=a.max))
 }
 const jobs=Object.keys(DB.heroes)
-assert.equal(jobs.length,12)
+assert.equal(jobs.length,24)
+assert.deepEqual(new Set(Jobs.byRole.flat()),new Set(jobs))
+for(const row of Jobs.byRole){
+  assert.equal(row.length,4)
+  assert.equal(new Set(row.map(id=>Tactics.get(id).type)).size,1)
+  assert.equal(row.filter(Jobs.rare).length,1)
+  const [,,normal,rare]=row
+  for(const key of [2,3])assert.equal(DB.heroes[rare][key],Math.round(DB.heroes[normal][key]*(1+Jobs.bonus/100)))
+}
 assert.equal(new Set(jobs.map(id=>Tactics.get(id).type)).size,6)
 for(const id of jobs){
   const {s,b}=fixture(1,[id])
@@ -109,5 +117,5 @@ assert(slash.b.time<brace.b.time)
   advance(b,1.2)
   assert(imp.hp<hp&&ghost.hp<ghost.max)
 }
-console.log('12직업·6병종, 1대1·비행 대응, 진형, 호위, 해독, 홀림, 연쇄 조준, 관통, 명중/회피 통과')
+console.log('24직업·6병종, 1대1·비행 대응, 진형, 호위, 해독, 홀림, 연쇄 조준, 관통, 명중/회피 통과')
 console.log('5고개 창병/화랑 비교', [brace,slash].map(a=>({report:a.b.report,charge:chargeDamage(a),time:+a.b.time.toFixed(2)})))

@@ -7,6 +7,8 @@
     for(const key of Object.keys(opt))if(Object.hasOwn(saved,key))opt[key]=saved[key]
   }catch{}
   const g={s:null,opt,mode:'ready',paused:false,message:'',time:0,timer:0,go:false}
+  const save=s=>{if(!Tutorial.practice)Run.save(s)}
+  const record=(...args)=>{if(!Tutorial.practice)window.Stats?.event(...args)}
   const draw=()=>HUD.update(g)
   const pref=()=>{
     Sounds.settings(opt.music&&!opt.muted,opt.sfx&&!opt.muted)
@@ -18,18 +20,18 @@
     g.b=new Battle(s)
     g.accumulator=0
     g.mode='ready';g.paused=false;g.message=message;g.timer=0;g.go=false
-    Effects.clear();HUD.notice('');draw();Sounds.scene(false)
+    Arrival.clear();Effects.clear();HUD.notice('');draw();Sounds.scene(false)
     if(s.status!=='ready')Dialogs.end(s)
     else if(s.draft.length)Dialogs.draft(s)
     else if(s.arrival&&Village.open(s)){
-      s.arrival=false;Run.save(s);town('inn')
+      s.arrival=false;save(s);town('inn')
     }
   }
   function toss(go=false){
     const due=Yut.cost(g.s)
     if(g.mode!=='ready'||g.paused||!Yut.toss(g.s))return
-    window.Stats?.event('toss',g.s,!go,due)
-    Run.save(g.s)
+    record('toss',g.s,!go,due)
+    save(g.s)
     g.throwPlan=ThrowTiming.plan(g.s.throws.at(-1))
     g.mode='toss';g.timer=0;g.go=go;draw()
     Sounds.play('toss',{plan:g.throwPlan,duration:g.throwPlan.duration})
@@ -40,10 +42,6 @@
       s.auto=false;g.go=false
       return RecruitUI.show(s)
     }
-    if(Invites.pending(s)&&!s.auto){
-      g.go=false
-      return RecruitUI.show(s)
-    }
     if(Yut.cost(s)===0)return toss(true)
     const old=s.party.map(p=>Run.level(p))
     // 두 번째 전투부터 남은 무료 뽑기는 전투 시작 때 사용한다.
@@ -51,19 +49,19 @@
     if(s.freeDraw){
       const card=Recruit.draw(s)
       if(!card){s.auto=false;g.go=false;return RecruitUI.show(s)}
-      window.Stats?.event('draw',s,card,0)
-      g.message='무료 뽑기 · '+card.grade+' '+DB.heroes[card.id][0]+(card.dup?' 경험치 +1':' 합류!')
-      Run.save(s)
-      if($('game').classList.contains('vertical')||['X','SSR','SR','S'].includes(card.grade))HUD.toast(g.message)
-      if(['X','SSR','SR','S'].includes(card.grade))Sounds.play('jackpot')
+      record('draw',s,card,0)
+      g.message='무료 뽑기 · '+(card.rare?'희귀 ':'')+card.grade+' '+DB.heroes[card.id][0]+(card.dup?' 경험치 +1':' 합류!')
+      save(s)
+      if($('game').classList.contains('vertical')||card.rare||['X','SSR','SR','S'].includes(card.grade))HUD.toast(g.message)
+      if(card.rare||['X','SSR','SR','S'].includes(card.grade))Sounds.play('jackpot')
     }
     const bonus=Yut.commit(s)
     g.accumulator=0
     g.b=new Battle(s,bonus,(type,data)=>{
-      window.Stats?.event('effect',type,data,g.b.time)
+      record('effect',type,data,g.b.time)
       Effects.emit(type,data)
     })
-    window.Stats?.event('start',s,g.b,bonus)
+    record('start',s,g.b,bonus)
     g.mode='battle';g.timer=0;g.go=false
     g.paused=false;Sounds.scene(true);Sounds.play('start')
     for(let u of g.b.units.filter(v=>!v.enemy)){
@@ -74,6 +72,7 @@
       }
     }
     draw()
+    Arrival.announce(g.b.units)
   }
   function togglePause(){
     if(['after','toss'].includes(g.mode))return HUD.toast('잠시만 기다려 주세요.')
@@ -94,15 +93,15 @@
     const before=g.s.gold,owned=Formation.all(g.s).some(p=>p.id===id)
     const msg=Village.buy(g.s,tab,id)
     if(!msg)return
-    window.Stats?.event('buy',g.s,tab,id,before-g.s.gold,owned)
+    record('buy',g.s,tab,id,before-g.s.gold,owned)
     ready(msg);town(tab,msg);Sounds.play('coin')
   }
   function switchRun(day,restart=false){
     if(g.mode!=='ready')return
-    if(!restart&&(!g.s.day||g.s.day===Challenge.today()))Run.save(g.s)
+    if(!restart&&(!g.s.day||g.s.day===Challenge.today()))save(g.s)
     g.s=restart?Run.fresh(day):Run.load(day)
     Challenge.select(day)
-    Run.save(g.s)
+    save(g.s)
     Dialogs.close(true)
     ready(day?'오늘의 도전 · 시작 유물 '+DB.relics[Challenge.dailyGift(day)][0]:'무한 원정')
   }
@@ -141,7 +140,7 @@
         if(g.mode==='ready')g.timer=0
         if(!s.auto)g.go=false
         $('auto').setAttribute('aria-checked',s.auto)
-        HUD.toast(s.auto?'마을을 건너뛰고 첫 후보와 첫 유물을 자동 선택해요.':'연속 전투를 껐어요.')
+        HUD.toast(s.auto?'무료 동료 뽑기와 첫 유물 선택이 자동으로 진행돼요.':'연속 전투를 껐어요.')
         break
       case 'formation':
         if(g.mode==='ready'&&s.party.length){g.go=false;g.timer=0;FormationUI.show(s)}
@@ -150,20 +149,14 @@
         if(g.mode==='ready'&&Dialogs.current==='formation')FormationUI.action(s,action,v,msg=>ready(msg))
         break
       case 'summon':if(g.mode==='ready'){g.go=false;g.timer=0;RecruitUI.show(s)}break
-      case 'choose':
-        if(g.mode==='ready'&&Dialogs.current==='summon'&&Invites.select(s,v)){
-          Run.save(s);RecruitUI.show(s)
-          $('modal').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
-        }
-        break
       case 'draw':{
         if(g.mode!=='ready'||Dialogs.current!=='summon')return
         const due=Recruit.cost(s)
         const card=Recruit.draw(s)
         if(!card)return
-        window.Stats?.event('draw',s,card,due)
+        record('draw',s,card,due)
         // 공개 연출 중 닫아도 같은 동료와 차감된 비용이 남는다.
-        Run.save(s)
+        save(s)
         RecruitUI.cast(s,card,opt,()=>{ready();RecruitUI.show(s,true)})
         break
       }
@@ -195,17 +188,17 @@
       case 'relic':Dialogs.show('보유 유물','<div class="detail">'+icon(v)+'<div><h3>'+DB.relics[v][0]+'</h3><p>'+DB.relics[v][1]+'</p></div></div>','relic');break
       case 'relics':HUD.toast('짝수 전투 승리 보상이나 마을 장터에서 유물을 얻을 수 있어요.');break
       case 'take':if(s.draft.includes(v)){
-        s.relics.push(v);s.draft=[];Run.save(s);Dialogs.close(true);Sounds.play('evolve');ready(DB.relics[v][0]+' 획득!');break
+        s.relics.push(v);s.draft=[];save(s);Dialogs.close(true);Sounds.play('evolve');ready(DB.relics[v][0]+' 획득!');break
       }break
       case 'reset':Dialogs.show('새 원정','<p>현재 모드의 동료와 엽전, 금고 잔액이 초기화돼요. 최고 기록을 남기고 다시 시작할까요?</p><div class="rowBtns">'+btn('close','취소','mini')+btn('new','처음부터','mini')+'</div>','reset');break
       case 'new':
-        if(s.status==='lost')window.Stats?.event('retry',s)
+        if(s.status==='lost')record('retry',s)
         switchRun(s.day?Challenge.today():'',true);break
     }
   }
   function animate(dt){
     const s=g.s
-    window.Stats?.event('seconds',dt)
+    record('seconds',dt)
     g.time+=dt
     g.timer+=dt
     if(g.mode==='ready'){
@@ -237,21 +230,21 @@
       if(g.mode==='battle'&&g.b.done){
         g.mode='after';g.timer=0
         const won=g.b.done==='win'
-        window.Stats?.event('finish',s,g.b,won,won?Journey.reward(s):0)
+        record('finish',s,g.b,won,won?Journey.reward(s):0)
         draw()
         const king=s.stage%10===0
         const overtook=won&&s.target>0&&s.stage===s.target+1
         const label=king?'도깨비왕 격파!':s.stage+'고개 돌파!'
         HUD.notice(won?(overtook?'최고 기록 추월!':label):'원정대가 쓰러졌습니다',won?'경험치 +1　엽전 +'+Journey.reward(s)+'냥'+VaultUI.receipt(Vault.next(s)):'목숨 −1')
         Sounds.play(won?(king||overtook?'final':'win'):'lose')
-      }else if(g.mode==='after'&&g.timer>1.45){
+      }else if(g.mode==='after'&&g.timer>1.45&&!Tutorial.practice){
         const won=g.b.done==='win'
         s.report=g.b.report||''
         const result=Run.finish(s,g.b.units,won)
         let msg=won?'엽전 +'+result.gold+'냥 · 마을 방문 가능':s.report||'목숨 −1 · 모두 회복했어요.'
         if(won&&s.auto&&s.draft.length){
           const first=s.draft[0]
-          s.relics.push(first);s.draft=[];Run.save(s)
+          s.relics.push(first);s.draft=[];save(s)
           msg=DB.relics[first][0]+' 자동 획득'
         }
         if(won&&(s.stage-1)%5===0){
@@ -314,8 +307,9 @@
   })
   document.addEventListener('visibilitychange',()=>Sounds.suspend(document.hidden))
   window.addEventListener('resize',HUD.resize)
+  Tutorial.boot(g)
   TitleUI.open(()=>{
-    g.s=Run.load(Challenge.active())
+    g.s=Tutorial.practice?Run.fresh():Run.load(Challenge.active())
     HUD.resize();pref();Art.roof();Art.logo();ready()
     Sounds.unlock();Sounds.play('button')
     requestAnimationFrame(frame)

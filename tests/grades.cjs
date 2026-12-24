@@ -17,7 +17,7 @@ for(const stage of [...Array.from({length:27},(_,i)=>i+1),31,101]){
   const actual={}
   for(let i=0;i<total;i++){
     s.freeDraw=true
-    const {grade}=Recruit.draw(s,values((i+.5)/total,.99))
+    const {grade}=Recruit.draw(s,values((i+.5)/total,.99),()=>.2)
     actual[grade]=(actual[grade]||0)+1
   }
   for(const [id,first] of Object.entries(unlock)){
@@ -26,7 +26,7 @@ for(const stage of [...Array.from({length:27},(_,i)=>i+1),31,101]){
     assert.equal(pool.percent(Recruit.detail(id)),100*expected/total)
   }
   if(stage>1){
-    assert.equal(Recruit.draw(s,values(0,.99)).grade,pool.top.id)
+    assert.equal(Recruit.draw(s,values(0,.99),()=>.2).grade,pool.top.id)
     assert.equal(s.gold,120-Recruit.price)
   }
 }
@@ -38,7 +38,7 @@ const archer=Run.recruit(old,'archer','B')
 const xp=archer.xp
 Run.save(old)
 const restored=Run.load()
-const card=Recruit.draw(restored,values(0,(Recruit.group.indexOf('archer')+.5)/Recruit.group.length))
+const card=Recruit.draw(restored,values(0,(Jobs.ordinary.indexOf('archer')+.5)/Jobs.ordinary.length),()=>.2)
 assert.equal(card.grade,'E')
 assert.equal(card.kept,'B')
 assert.equal(restored.party.length,1)
@@ -47,13 +47,16 @@ assert.equal(restored.party[0].xp,xp+1)
 // 등급 후보가 한 개여도 추첨마다 난수 두 개만 소비한다. 확률표 조회와 거절된 뽑기는 소비하지 않는다.
 const s=Run.fresh('2026-12-22')
 const ref=Run.fresh(s.day)
-const rng=Challenge.rng(ref,'draw')
+const rng=Challenge.rng(ref,'draw'),flip=Challenge.rng(ref,'summon')
 for(const stage of Object.values(unlock)){
   s.stage=stage
   s.freeDraw=true
   Recruit.pool(s)
   rng()
-  const expected=Recruit.group[Math.floor(rng()*Recruit.group.length)]
+  const first=Math.floor(flip()*16)
+  const rare=(first===0||first===15)&&Math.floor(flip()*16)===first
+  const jobs=rare?Jobs.unusual:Jobs.ordinary
+  const expected=jobs[Math.floor(rng()*jobs.length)]
   assert.equal(Recruit.draw(s).id,expected)
   if(stage===1)assert.equal(Recruit.draw(s),null)
   assert.deepEqual(s.rolls,ref.rolls)

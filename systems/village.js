@@ -18,13 +18,12 @@ window.Village=(()=>{
       info:'전원 '+(i?'최대 체력':'공격력')+' +'+25*s[id]+'%'+(s[id]>=limits(s)[id]?' · 다음 마을에서 강화 가능':' → +'+25*(s[id]+1)+'%'),
       price:70+10*s[id],lock:s[id]>=limits(s)[id]&&'최고 단계'}))
     if(tab==='hire'){
-      return Object.keys(DB.heroes).map(id=>{
-        const p=Formation.all(s).find(p=>p.id===id)
-        const cur=Recruit.detail(p?.grade).rank
-        const to=Recruit.at(p?Math.min(cur+1,rank(s)):rank(s)).id
-        const info=p?(cur>=rank(s)?p.grade+' 등급 · 훈련 한도 '+Recruit.at(rank(s)).id:p.grade+' → '+to+' 등급으로 승급'):'용병 고용 · '+to+' 등급'
-        return {id,actor:true,to,info,title:p?Run.names(p):DB.heroes[id][0],
-          price:p?60+cur*12:90+15*(rank(s)-1),lock:p&&cur>=rank(s)&&'훈련 완료'}
+      const ceiling=rank(s)
+      return Formation.all(s).map(p=>{
+        const cur=Recruit.detail(p.grade).rank,full=cur>=ceiling
+        const to=full?p.grade:Recruit.at(cur+1).id
+        const info=full?p.grade+' 등급 · 훈련 한도 '+Recruit.at(ceiling).id:p.grade+' → '+to+' 등급으로 승급'
+        return {id:p.id,actor:true,to,info,title:Run.names(p),price:60+cur*12,lock:full&&'훈련 완료'}
       })
     }
     if(tab==='shop')return s.stock.map(id=>({id,title:DB.relics[id][0],info:DB.relics[id][1],price:130,
@@ -52,9 +51,8 @@ window.Village=(()=>{
       message=(id==='armor'?'갑옷':'무기')+' '+s[id]+'단 강화!'
     }else if(tab==='hire'){
       const p=Formation.all(s).find(p=>p.id===id)
-      if(p)Run.improve(p,{grade:item.to})
-      else{Run.recruit(s,id,item.to);Invites.refill(s)}
-      message=item.to+' 등급 '+item.title+(p?' 승급!':s.reserve.some(p=>p.id===id)?' 대기 합류!':' 합류!')
+      Run.improve(p,{grade:item.to})
+      message=item.to+' 등급 '+item.title+' 승급!'
     }else s.relics.push(id)
     Run.save(s)
     return message

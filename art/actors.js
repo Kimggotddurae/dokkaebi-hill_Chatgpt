@@ -41,8 +41,9 @@
         }
       });
     }
-    // 추가 여섯 직업도 같은 팔레트와 캐시, 외곽선 처리를 사용한다.
+    // 직업별 도트는 같은 팔레트와 캐시, 외곽선 처리를 사용한다.
     window.ClassArt(id,stamp,frame,evolved);
+    window.NewHeroArt(id,stamp,frame,evolved);
     const hero = id==='hwarang';
     const shaman = id==='mudang';
     const sage = id==='dosa';

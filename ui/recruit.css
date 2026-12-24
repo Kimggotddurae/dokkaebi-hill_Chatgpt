@@ -27,6 +27,7 @@
 #game:not(.vertical) .ct small{font-size:12px}
 
 /* 윷이 뜨는 동안에도 판과 단추 자리는 고정한다. */
+#modal.summon,#modal.casting{width:944px;max-width:calc(100% - 40px)}
 #modal.summon .content,#modal.casting .content{padding:13px 22px 12px}
 .drawHeader,.drawHeader span,.summonStage,.meetHero,.drawBtns,.rates>div{display:flex;align-items:center}
 .drawHeader{justify-content:space-between;color:var(--gold);font-weight:bold}
@@ -36,7 +37,7 @@
 .summonStage{height:245px;margin:13px 0;position:relative;isolation:isolate;overflow:hidden;justify-content:space-around;background:#14142b;box-shadow:0 0 0 3px #181222;text-shadow:2px 2px #191322}
 .scenery{width:100%;position:absolute;bottom:-28px;z-index:-2;opacity:.72}
 .summonStage:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#19162d10,#19162d96)}
-#drawMat{width:212px;align-self:end;margin:0 0 10px 14px;flex:none}
+#drawMat{width:212px;align-self:end;margin:0 0 10px 76px;flex:none}
 .invite,.meetHero{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
 .invite{flex-direction:column}
 .invite b,.drawText b{color:#ffe79f;font-size:25px}
@@ -45,35 +46,46 @@
 .revealHero canvas{width:146px;filter:drop-shadow(0 5px #221631bf)}
 .drawText{display:grid;text-align:left;font-size:16px;gap:4px}
 .drawText em{font-style:normal;color:#9dffd7;font-weight:bold;border-bottom:2px solid #6cccaf;justify-self:start;margin-top:7px}
-.lineup{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.lineup>div{display:grid;justify-items:center;align-items:end;background:#1f1c31;box-shadow:inset 0 0 0 2px #51465b;font-size:16px;padding:5px 0 10px;white-space:nowrap}
-.lineup .picked{box-shadow:inset 0 0 0 3px #ffdb83;background:#613542;color:var(--gold)}
-.lineup canvas{width:62px}
-.lineup span{display:flex;gap:4px;margin-top:6px}
-.lineup span i{width:8px;height:18px;background:#aa5931;box-shadow:0 2px #341421;color:#ffdf95;position:relative}
-.lineup span i:not(.light):before,.lineup span i:not(.light):after{content:'';position:absolute;left:3px;top:4px;background:currentColor;height:10px;width:2px;transform:rotate(35deg)}
-.lineup span i:not(.light):after{transform:rotate(-35deg)}
-.lineup span i.light{background:#ffdc8a}
+.castLabel{font-size:1.04em;color:#90f1df}
+.unusual .castLabel{color:var(--gold)}
+.invite.again b{color:#fff799;animation:summonSeal .32s ease-out both}
+.lineup{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.lineup>div{display:grid;background:#1f1c31;box-shadow:inset 0 0 0 2px #51465b;font-size:16px;white-space:nowrap;padding:4px}
+.lineup b{font-size:17px;color:#9de7d5;text-align:center}
+.lineup .picked{box-shadow:inset 0 0 0 3px #ffdb83}
+.lineup .member{display:flex;align-items:center;gap:4px;line-height:1.12;height:38px;padding:0 3px}
+.lineup .unusual{background:#412e36;color:var(--gold)}
+.lineup .chosen{background:#ad412d;color:#fff9c7}
+.lineup canvas{width:36px}
 .drawBtns{gap:16px;margin:18px 0}
 .drawBtns .primary{height:56px;font-size:22px}
 .drawBtns .green:not(:only-child){width:65%}
 .drawLimit{color:var(--teal);text-align:center}
-#modal.odds .content{padding-block:16px;word-break:keep-all}
+#modal.odds{width:756px}
+#modal.odds .content{padding-block:12px;word-break:keep-all}
+.jobRates{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block:10px}
+.jobRates>div{display:grid;text-align:center;background:#211e33;padding-block:6px}
+.jobRates b{color:var(--teal)}
+.jobRates>div+div b{color:var(--gold)}
 .rates{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:14px 0}
-.rates>div{background:#201e32;padding:7px 14px;justify-content:space-between;white-space:nowrap}
+.rates>div{background:#201e32;padding:4px 14px;justify-content:space-between;white-space:nowrap}
 .rates .available{background:#18343d;box-shadow:inset 3px 0 #63cdad}
 .rates .available b{color:var(--teal)}
 .rates .locked{color:#c2b8d2}
 .rates .locked b{font-weight:normal}
 .odds .primary{margin-top:16px}
 .vertical .drawHeader .mini{height:52px;font-size:22px}
-.vertical .summonStage{height:308px}
-.vertical #drawMat{width:266px}
+.vertical .summonStage{height:296px}
+.vertical #drawMat{width:250px;margin-left:8px}
 .vertical .lineup>div,.vertical .drawText,.vertical .drawBtns small{font-size:21px}
-.vertical .lineup canvas{width:85px}
-.vertical .lineup span i{width:9px;height:24px}
-.vertical .lineup span{gap:6px}
-.vertical .drawBtns{margin:26px 0}
+.vertical .lineup{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vertical .lineup .member{height:42px;gap:13px;padding-left:23px}
+.vertical .lineup canvas{width:43px}
+.vertical .lineup b{font-size:20px}
+.vertical .drawStatus{white-space:normal}
+.vertical .drawText{line-height:1.32}
+.vertical .drawText em{margin-top:3px}
+.vertical .drawBtns{margin:19px 0}
 .vertical .drawBtns .primary{height:77px;font-size:28px}
 .vertical .drawBtns .primary canvas{width:40px}
 .vertical .drawText b,.vertical .invite b{font-size:30px}

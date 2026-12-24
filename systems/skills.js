@@ -1,5 +1,6 @@
 // 영웅의 특기와 요괴의 상태 효과. 지연 공격은 전투 시계로 예약한다.
 window.Skills=(()=>{
+  const support=id=>['mudang','monk','herbalist','guard','haetae','medic','seonnyeo'].includes(id)
   function grant(b,u,v,value,heal){
     const total=heal?Math.min(Math.round(value),v.max-v.hp):Math.round(value)
     if(heal)v.hp+=total
@@ -7,10 +8,10 @@ window.Skills=(()=>{
     b.emit(heal?'heal':'guard',{u,v,total})
   }
   function cast(b,u,v,allies,foes){
-    const mod=b.has('fan')?1.5:1
+    const mod=!u.enemy&&b.has('fan')?1.5:1
     const hit=(a,scale,options)=>b.damage(u,a,u.power*mod*scale,true,options)
     const sweep=()=>b.emit('sweep',{u,v})
-    if(u.enemy){
+    if(u.boss){
       b.emit('slam',{u,v})
       for(const a of foes)b.damage(u,a,u.power*(u.id==='king'?1.24:.96),true,{area:true})
       return
@@ -42,15 +43,16 @@ window.Skills=(()=>{
         break
       case 'dosa':
         foes.sort((a,c)=>Math.abs(v.x-a.x)-Math.abs(v.x-c.x)).slice(0,3).forEach((a,i)=>b.after(.085*i,()=>{
-          if(a.hp>0){b.emit('bolt',{u,v:a});hit(a,1.72)}
+          if(a.hp>0){b.emit('bolt',{u,v:a});hit(a,1.72,{area:true})}
         }))
         break
       case 'fox':
         b.emit('orb',{u,v,t:.17})
         b.after(.17,()=>{
-          if(hit(v,1.94)&&v.hp>0&&b.targets(u).length>1){
-            v.charmed=true
-            b.note(u,v,'홀림',2)
+          let target
+          if(hit(v,1.94,{onHit:a=>{target=a}})&&target.hp>0&&b.targets(u).length>1){
+            target.charmed=true
+            b.note(u,target,'홀림',2)
           }
         })
         break
@@ -71,7 +73,7 @@ window.Skills=(()=>{
       case 'spear':
         sweep()
         for(const a of foes){
-          if(a===v||(a.lane===v.lane&&(a.x-u.x)*u.face>=0&&Math.abs(a.x-u.x)<140))hit(a,2.05)
+          if(a===v||(Tactics.reachable(u,a)&&a.lane===v.lane&&(a.x-u.x)*u.face>=0&&Math.abs(a.x-u.x)<140))hit(a,2.05,{area:true})
         }
         break
       case 'reaper':
@@ -83,10 +85,12 @@ window.Skills=(()=>{
       case 'hwarang':{
         const near=foes.filter(a=>Math.abs(a.x-v.x)<61&&Tactics.reachable(u,a))
         sweep()
-        const n=near.filter(a=>hit(a,1.8)).length
+        const n=near.filter(a=>hit(a,1.8,{area:true})).length
         if(n>=2)b.note(u,v,n+'명 베기',2)
         break
       }
+      default:
+        Arts.cast({b,u,v,allies,foes,mod,hit,sweep,grant})
     }
   }
   // 저승사자는 첫 시전을 한 번 끊고, 도깨비불은 주문에 성공하거나 실패한 뒤 착지한다.
@@ -115,5 +119,5 @@ window.Skills=(()=>{
     if(--venom.remaining===0)v.poison=null
     b.damage(venom.u,v,venom.u.power*.23,false,{poison:true,area:true})
   }
-  return {cast,interrupt,poison,tick}
+  return {cast,interrupt,poison,tick,support}
 })()

@@ -13,3 +13,17 @@
 .vertical #modal.matchups .guideBack{font-size:26px;height:68px}
 .vertical #modal.matchups .modalTop{padding:17px 22px}
 .vertical #modal.matchups .close{top:12px}
+.roleChart{width:100%;border-collapse:collapse;background:#241e33;color:#fbe9cc;table-layout:fixed;text-align:center;line-height:1.3;font-size:20px}
+.roleChart caption{color:#ffe4a0;font-size:1.15em;padding:4px 0 10px;font-weight:bold}
+.roleChart thead{background:#493345}
+.roleChart thead th{padding:7px 0}
+.roleChart tr>:nth-child(2){color:#ffe294}
+.roleChart tr>:nth-child(3){color:#9aeed3}
+.roleChart tr:nth-child(even){font-size:.86em;color:#cfc3dd;border-bottom:2px solid #62526a}
+.roleChart td[colspan]{padding:0 6px 6px}
+.roleChart i{vertical-align:middle}
+.roleChart canvas{width:2em;margin:0 .3em .08em 0}
+.roleChart td canvas{transform:scaleX(-1)}
+.roleNote{font-size:17px;color:#d9d8ec;word-break:keep-all}
+.vertical .roleChart{font-size:27px}
+.vertical .roleNote{font-size:22px}

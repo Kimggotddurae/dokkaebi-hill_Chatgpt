@@ -21,10 +21,10 @@ window.Battle=class Battle {
     foes.forEach((id,i)=>{
       const stats=Journey.foe(s.stage,id)
       // 돌진을 예고한 첫 멧돼지는 언제나 가운데에서 출발한다.
-      const lane=slots[i]%3,back=slots[i]>=3
+      const slot=slots[i],lane=slot%3,back=slot>=3
       const y=138+lane*37
       const x=stats.boss?307:back?355:264
-      this.add({...stats,...Tactics.foe(id),x,y,lane,back,i:6+i,enemy:true,charge:stats.boss?1:0,
+      this.add({...stats,...Tactics.foe(id),x,y,slot,lane,back,i:6+i,enemy:true,charge:stats.boss?1:0,
         rush:id==='boar',airborne:id==='ghost',landedUntil:0})
     })
   }
@@ -36,6 +36,8 @@ window.Battle=class Battle {
   after(t,fn){this.queue.push({t:this.time+t,fn})}
   note(u,v,text,priority){
     this.emit('tactic',{u,v,text})
+    // 적의 호위와 기술도 전장에 표시하되, 원정대의 전투 기록은 아군만 집계한다.
+    if(u.enemy)return
     const key=DB.heroes[u.id][0]+' · '+text
     const n=this.counts[key]=(this.counts[key]||0)+1
     if(priority>=this.priority){
@@ -45,8 +47,8 @@ window.Battle=class Battle {
   }
   damage(u,v,power,special,options={}){
     if(v.hp<=0)return false
-    if(!options.area&&!options.pierce&&!v.enemy&&v.back){
-      const guard=this.targets(v,false).find(a=>a.id==='shield'&&a.slot===v.slot-3)
+    if(!options.area&&!options.pierce&&v.back){
+      const guard=this.targets(v,false).find(a=>a!==u&&a.id==='shield'&&a.slot===v.slot-3)
       if(guard){
         this.note(guard,v,'호위',3)
         v=guard
@@ -58,10 +60,13 @@ window.Battle=class Battle {
       this.emit('tactic',{u,v,text:'회피'})
       return false
     }
+    // 호위로 바뀐 실제 피격자를 기준으로 상성과 부가 효과를 판정한다.
+    options.onHit?.(v)
+    const matchup=options.poison?1:MatchupBonus.multiplier(u,v)
     const crit=!u.enemy&&this.rng()*100<Run.crit(this.s)
     const armor=options.pierce?0:options.poison||u.kind==='마법'?v.resist:v.defense
     const bonus=u.id==='archer'&&v.id==='ghost'?1.4:1
-    const total=Math.max(1,Math.round(power*bonus*(1-armor/100)*(.92+.16*this.rng())*(crit?(this.has('flower')?2.5:1.7):1)))
+    const total=Math.max(1,Math.round(power*bonus*matchup*(1-armor/100)*(.92+.16*this.rng())*(crit?(this.has('flower')?2.5:1.7):1)))
     const block=Math.min(total,v.shield)
     v.shield-=block;v.hp=Math.max(0,v.hp-total+block)
     v.hurt=crit?.16:.105
@@ -77,7 +82,7 @@ window.Battle=class Battle {
   strike(u,v,special){
     const allies=this.targets(u,false),foes=this.targets(u)
     // 치유와 보호막은 준비 중 적이 쓰러져도 살아 있는 아군에게 적용한다.
-    const support=special&&['mudang','monk','herbalist'].includes(u.id)
+    const support=special&&Skills.support(u.id)
     if(Skills.interrupt(this,u))return
     if(!v.hp||!Tactics.reachable(u,v)){
       if(support)v=u
@@ -158,7 +163,7 @@ window.Battle=class Battle {
       if(u.punch>0)continue
       const foes=this.targets(u)
       if(!foes.length)break
-      const special=u.boss?u.charge>=2:!u.enemy&&u.charge>=3
+      const special=u.boss?u.charge>=2:(!u.enemy||u.rival)&&u.charge>=3
       const v=Tactics.choose(u,foes,special)
       const dx=v.x-u.x,dy=v.y-u.y
       u.face=dx<0?-1:1

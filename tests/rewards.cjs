@@ -53,7 +53,8 @@ for(let i=0;i<1000;i++){
 assert.deepEqual(counts,{X:1,SSR:5,SR:10,S:20,R:34,A:50,B:80,C:120,D:170,E:220,F:290})
 const fresh=trio()
 fresh.stage=26 // 전 등급에서 중복 시 더 높은 등급을 유지하는지 확인한다.
-const pull=(n,m)=>Recruit.draw(fresh,values(n,m))
+// 직업 추첨용 윷은 항상 도로 고정해 등급 중복과 희귀 직업 분기를 분리한다.
+const pull=(n,m)=>Recruit.draw(fresh,values(n,m),values(1/16))
 assert.equal(pull(0,.99).grade,'X')
 assert.equal(fresh.gold,120)
 assert.equal(fresh.party.length,4)

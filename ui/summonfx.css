@@ -21,9 +21,10 @@
 .lineup>div:nth-child(2n){--phase:-.34s}
 .lineup>div:nth-child(3n){--phase:-.7s}
 .lineup>div:nth-child(5){--phase:-1.13s}
-.lineup>div>i{animation:summonBreath 1.56s var(--phase,0s) ease-in-out infinite}
-.casting .lineup>div>i{animation-duration:.44s}
-.opening+.lineup .picked>i{animation:summonJump .48s .17s ease-out both}
+.lineup .member i{animation:summonBreath 1.56s var(--phase,0s) ease-in-out infinite}
+.lineup .member:nth-child(2n) i{animation-delay:calc(var(--phase,0s) - .72s)}
+.casting .lineup .member i{animation-duration:.44s}
+.opening+.lineup .chosen i{animation:summonJump .48s .17s ease-out both}
 @keyframes summonWind{from{transform:scale(1.06) translateX(-2%)}to{transform:scale(1.06) translateX(2%)}}
 @keyframes summonRush{0%{transform:scale(1.06)}85%,100%{transform:scale(1.24);filter:brightness(.56)}}
 @keyframes summonSettle{from{transform:scale(1.24);filter:brightness(.56)}to{transform:scale(1.06)}}

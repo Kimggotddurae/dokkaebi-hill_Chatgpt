@@ -26,10 +26,10 @@ assert.deepEqual(rows.Yut.map(x=>x[11]),[1,2,3,4,0,0])
 assert.deepEqual([2,3,4,5,6,7,8,9,10,12].map(i=>sum('Yut',i)),[6,3,3,1,1,1,0,3,1,1])
 assert.equal(sum('Economy',4),35)
 const first=Run.fresh()
-t.draw(first,Recruit.draw(first,next(0,.01)),0)
+t.draw(first,Recruit.draw(first,next(0,.01),()=>.2),0)
 s.stage=26
-for(const [x,y] of [[.001,.01],[0,.01],[.001,.46]]){
-  let due=Recruit.cost(s),card=Recruit.draw(s,next(x,y))
+for(const [x,y] of [[.001,.01],[0,.01],[.001,(Jobs.ordinary.indexOf('archer')+.5)/Jobs.ordinary.length]]){
+  let due=Recruit.cost(s),card=Recruit.draw(s,next(x,y),()=>.2)
   t.draw(s,card,due)
 }
 assert.deepEqual(rows.Gacha,[
@@ -96,17 +96,20 @@ function play(record){
   const counter=record?GameCounters.create(collect):null
   for(let i=0;run.status==='ready'&&i<45;i++){
     do{Yut.toss(run);counter?.toss(run,false,0)}while(!Yut.cost(run))
-    if(Invites.pending(run))assert(Invites.select(run,run.invite.ids[0]))
     const card=Recruit.draw(run)
     counter?.draw(run,card,0)
     const bonus=Yut.commit(run)
-    const b=new Battle(run,bonus,(type,data)=>counter?.effect(type,data,b.time))
+    let enemyHealing=0
+    const b=new Battle(run,bonus,(type,data)=>{
+      if(type==='heal'&&data.v.enemy)enemyHealing+=data.total
+      counter?.effect(type,data,b.time)
+    })
     counter?.start(run,b,bonus)
     const hit=sum('Heroes',7)
     while(!b.done)b.tick(1/60)
     const won=b.done==='win'
     counter?.finish(run,b,won,won?Journey.reward(run):0)
-    if(record)assert.equal(sum('Heroes',7)-hit,b.units.filter(u=>u.enemy).reduce((n,u)=>n+u.max-u.hp,0))
+    if(record)assert.equal(sum('Heroes',7)-hit,enemyHealing+b.units.filter(u=>u.enemy).reduce((n,u)=>n+u.max-u.hp,0))
     Run.finish(run,b.units,won)
     if(run.draft.length){run.relics.push(run.draft[0]);run.draft=[]}
     log.push([run.stage,b.time,run.party.map(p=>p.hp),run.gold,run.lives])

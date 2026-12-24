@@ -13,7 +13,19 @@ window.Tactics=(()=>{
     dosa:['술법','마법',.3,4,22,104,6,'멧돼지와 도깨비왕 우선 · 번개 연쇄'],
     fox:['술법','마법',.34,5,19,103,14,'홀린 적이 같은 편을 공격합니다.'],
     mudang:['치유','마법',.42,6,20,102,7,'살아 있는 동료 모두 회복'],
-    herbalist:['치유','마법',.45,10,16,102,9,'체력이 위급한 한 명 회복 · 해독']
+    herbalist:['치유','마법',.45,10,16,102,9,'체력이 위급한 한 명 회복 · 해독'],
+    blade:['무사','물리',.36,14,8,103,9,'적 하나를 165%씩 두 번 벱니다.'],
+    biseong:['무사','마법',.36,14,8,103,9,'가까운 지상 적 최대 3명에게 저항 무시 마법 150%'],
+    guard:['수비','물리',.85,26,12,98,5,'앞줄에 마법 공격력 230% 보호막 · 앞줄이 없으면 자신'],
+    haetae:['수비','마법',.85,26,12,98,5,'전원 해독 · 마법 공격력 140% 보호막'],
+    scout:['기습','물리',.32,9,8,103,16,'남은 체력이 가장 낮은 적에게 175%씩 두 번'],
+    goblin:['기습','물리',.32,9,8,103,16,'후열 우선 · 공격력 200%까지 보호막 흡수 후 270% 피해'],
+    crossbow:['사격','물리',.38,8,7,104,8,'방어 무시 140%씩 두 발'],
+    sunbow:['사격','물리',.38,8,7,104,8,'후열 우선 최대 3명에게 필중 150%'],
+    talisman:['술법','마법',.3,5,20,103,7,'마법 피해 260% · 적중 시 기술 충전 1 감소'],
+    dragon:['술법','마법',.3,5,20,103,7,'앞뒤 모든 적에게 마법 피해 115%'],
+    medic:['치유','마법',.42,8,18,102,8,'체력 비율이 낮은 두 명에게 마법 공격력 260% 회복'],
+    seonnyeo:['치유','마법',.42,8,18,102,8,'전원 200% 회복 · 가장 위급한 동료에게 160% 보호막']
   }
   function get(id){
     const [type,kind,ratio,defense,resist,accuracy,evade,counter]=jobs[id]
@@ -33,23 +45,29 @@ window.Tactics=(()=>{
     king:['물리',26,9,104,6]
   }
   function foe(id){
+    if(Rivals.has(id))return get(id)
     const [kind,defense,resist,accuracy,evade]=enemy[id]
     return {kind,defense,resist,accuracy,evade}
   }
-  // 요괴도 3열씩 두 줄로 배치한다. 돌진과 주문의 자리를 먼저 정하고 빈칸을 채운다.
+  // 정면 돌진과 보스 자리를 먼저 잡고, 방패장수 바로 뒤를 치유와 원거리 병종에 내준다.
   function deploy(ids){
     const slots=Array(ids.length),used=new Set()
-    const place=(i,order)=>{
-      const slot=order.find(n=>!used.has(n))
-      slots[i]=slot;used.add(slot)
+    function assign(match,order){
+      ids.forEach((id,i)=>{
+        if(slots[i]!==undefined||!match(id))return
+        const slot=order.find(n=>!used.has(n))
+        if(slot===undefined)return
+        slots[i]=slot;used.add(slot)
+      })
     }
-    ids.forEach((id,i)=>{
-      if(id==='boar'||id==='king')place(i,[1,0,2])
-      if(id==='ghost')place(i,[3,5,4])
-    })
-    ids.forEach((id,i)=>{
-      if(slots[i]===undefined)place(i,ids.length===1?[1]:[0,2,1,4,3,5])
-    })
+    const front=[0,2,1],rear=[3,5,4]
+    assign(id=>id==='boar'||id==='king',[1,0,2])
+    assign(id=>id==='shield',front)
+    assign(id=>DB.heroes[id]?.[5]<100,front)
+    assign(id=>id==='herbalist',rear)
+    assign(id=>DB.heroes[id]?.[5]>=100,rear)
+    assign(id=>id==='ghost',rear)
+    assign(()=>true,ids.length===1?[1]:[...front,4,3,5])
     return slots
   }
   function scout(stage){
@@ -70,8 +88,8 @@ window.Tactics=(()=>{
       if(u.id==='ghost')return (v.back?0:600)+d
       if(u.id==='archer'&&v.id==='ghost')return d-800
       if(u.id==='dosa'&&v.defense>=25)return d-600
-      if(u.id==='reaper'&&v.back)return d-600
-      if(special&&u.id==='tiger')return v.hp/(v.hp+1)
+      if((u.id==='reaper'||u.id==='goblin'||(special&&u.id==='sunbow'))&&v.back)return d-600
+      if(special&&(u.id==='tiger'||u.id==='scout'))return v.hp/(v.hp+1)
       if(special&&u.id==='gunner')return d-450*foes.filter(a=>a.lane===v.lane).length
       // 같은 줄을 먼저 마주치고, 앞줄이 무너지면 뒷줄까지 진출한다.
       return d+(v.lane!==u.lane?24:0)+(u.enemy&&v.back?390:0)

@@ -18,39 +18,9 @@
 .tacticNote b{color:#8defd1}
 #modal .townFoot{gap:10px}
 #modal .townFoot .mini{padding:0 13px}
-#modal .townFoot .choiceLink{color:#271d28;background:#ffd578;border-color:#fff3ba}
+#modal .townFoot .drawLink{color:#271d28;background:#ffd578;border-color:#fff3ba}
 #modal .hire{max-height:246px;overflow:auto;scrollbar-color:#b69872 #221c32;padding-inline:4px}
 .vertical #modal .hire{max-height:410px}
 .vertical #modal .tacticNote{font-size:19px}
-#modal .pairs>div{padding:4px 1px 7px;gap:1px}
-.pairs .member{display:flex;flex-direction:column;align-items:center;justify-content:end;width:100%;line-height:1.12;padding-block:2px 3px}
-.pairs b{color:#9de7d5;font-size:15px;line-height:1.4}
-.pairs .member canvas{width:42px}
-.pairs .chosen{background:#b64430;color:#fff9c7}
-.pairs .member i{animation:summonBreath 1.7s var(--phase,0s) ease-in-out infinite}
-.pairs .member+.member i{animation-delay:calc(var(--phase,0s) - .72s)}
-.casting .pairs .member i{animation-duration:.46s}
-.opening+.pairs .chosen i{animation:summonJump .48s .17s ease-out both}
-.vertical .pairs .member canvas{width:59px}
-.vertical .pairs b{font-size:20px}
-#modal .pickHint{display:flex;align-items:center;flex-direction:column;justify-content:center;background:#191930;box-shadow:inset 0 0 0 2px #795043;margin:14px 0;padding:16px 4px;line-height:1.5;color:var(--milk)}
-.pickHint b{color:var(--gold);font-size:25px}
-.candidates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;justify-content:center}
-.candidates>button{background:linear-gradient(#49394d,#282238 60%);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:14px 7px 12px;box-shadow:inset 0 0 0 3px #8c6758,0 4px #18152a;word-break:keep-all;line-height:1.36}
-.candidates>button span{background:#242137;color:#aef1dc;padding:3px 12px;font-weight:bold}
-.candidates>button i{animation:summonBreath 1.82s ease-in-out infinite;filter:drop-shadow(0 4px #18112163)}
-.candidates>button:nth-child(2) i{animation-delay:-.5s}
-.candidates>button:nth-child(3) i{animation-delay:-1s}
-.candidates canvas{width:112px}
-.candidates b{font-size:24px;color:#ffdf99}
-.candidates small{font-size:16px;color:#ede0cd;margin-bottom:8px}
-.candidates em{font-style:normal;background:#171327;color:#dfb889;padding:6px 9px;width:87%;margin-top:auto}
-.candidates [aria-pressed=true]{background:linear-gradient(#2c665c,#1d313b);box-shadow:inset 0 0 0 3px #fbd777,inset 0 0 0 6px #895436,0 4px #18152a}
-.candidates [aria-pressed=true] em{color:#22222b;background:#fbd777}
-.vertical .candidates small{font-size:21px}
-.vertical .candidates b,.vertical .pickHint b{font-size:30px}
-.vertical .candidates canvas{width:140px}
-.vertical .candidates button{gap:9px;padding-block:23px}
-#modal .pickHint+.candidates+.drawBtns .primary:disabled{filter:saturate(.4);color:#483c39}
 #modal.summon .drawBtns .toFormation{width:48%;background:#37767b;color:#ffefad;border-color:#62c5b7}
 #modal .drawBtns .primary{white-space:nowrap}

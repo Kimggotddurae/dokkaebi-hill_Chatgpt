@@ -5,11 +5,13 @@ window.FormationUI=(()=>{
   function scout(stage){
     const [name,ids]=Journey.wave(stage)
     const group=ids.split(' ')
-    const symbols=group.map((id,i)=>'<span style="--delay:-'+(i*.24)+'s" title="'+
-      DB.foes[id][0]+'">'+actor(id)+'</span>').join('')
+    const report=group.filter(Rivals.has).map(id=>
+      '<div class="rivalReport"><b>'+Rivals.name(id)+' · '+Tactics.get(id).type+'</b> '+Rivals.hints[id]+'</div>').join('')
+    const symbols=group.map((id,i)=>'<span class="'+(Rivals.has(id)?'enemyFlag':'')+'" style="--delay:-'+(i*.24)+'s" title="'+
+      Rivals.name(id)+'">'+actor(id)+'</span>').join('')
     return '<div class="recon"><div class="reconText"><b>'+stage+'고개　'+name+
       '</b><span>'+Tactics.scout(stage)+'</span></div><div class="reconFoes" role="img" aria-label="출현 적 '+
-      group.map(id=>DB.foes[id][0]).join(', ')+'">'+symbols+'</div></div>'
+      group.map(id=>Rivals.name(id)).join(', ')+'">'+symbols+'</div></div>'+report
   }
   function card(s,key){
     const p=Formation.at(s,key)

@@ -26,27 +26,51 @@ for(const day of ['','2026-04-05']){
   assert.deepEqual(Run.load(day),JSON.parse(JSON.stringify(s)))
 }
 
-// 네 가락의 배치 여섯 가지가 각각 다른 병종이다. 등급은 배치와 관계없이 같은 확률표로 판정한다.
-const patterns=new Set()
-for(const [index,id] of Recruit.group.entries()){
-  const faces=Recruit.faces(id)
-  assert.equal(faces.length,4)
-  assert.equal(faces.filter(Boolean).length,2)
-  patterns.add(faces.join())
+// 두 번 던질 때의 256가지 등확률 조합을 검사한다. 첫 윷·모가 아니면 두 번째 난수는 소비하지 않는다.
+const rarePairs=[],singles=new Set()
+for(let first=0;first<16;first++)for(let second=0;second<16;second++){
+  const s=Run.fresh()
+  s.stage=26
+  s.luck=20
+  s.relics=['bell']
+  s.freeDraw=false
+  const masks=[first,second]
+  const r=Recruit.draw(s,values(.99,.5),()=>masks.shift()/16)
+  const extra=first===0||first===15
+  assert.deepEqual(r.casts,extra?[first,second]:[first])
+  assert.equal(masks.length,extra?0:1)
+  if(r.rare)rarePairs.push(r.casts)
+  else if(!extra)singles.add(Yut.result(Recruit.faces(first)).name)
+  assert.equal(r.rare,Jobs.rare(r.id))
+  assert.equal(s.gold,80) // 연속으로 던져도 한 번만 과금
+  assert.deepEqual(s.throws,[]) // 전투 윷점과 분리
+}
+assert.deepEqual(rarePairs,[[0,0],[15,15]])
+assert.deepEqual(singles,new Set(['도','개','걸']))
+assert.equal(Recruit.rarePercent,100*rarePairs.length/256)
+assert.equal(Jobs.ordinary.length,18)
+assert.equal(Jobs.unusual.length,6)
+assert.equal(new Set(Jobs.byRole.flat()).size,24)
+assert.deepEqual(new Set(Jobs.byRole.flat()),new Set(Recruit.group))
+function draw(s,id,grade){
+  const pool=Jobs.rare(id)?Jobs.unusual:Jobs.ordinary
+  return Recruit.draw(s,values(grade,(pool.indexOf(id)+.5)/pool.length),()=>Jobs.rare(id)?.99:.25)
+}
+// 일반과 희귀 직업 모두 등급 확률표를 그대로 사용한다.
+for(const id of Recruit.group){
   for(let k=0;k<1000;k++){
     const s=Run.fresh()
-    s.stage=26 // 모든 등급이 열리는 첫 고개
-    const card=Recruit.draw(s,values((k+.5)/1000,(index+.5)/Recruit.group.length))
+    s.stage=26
+    const card=draw(s,id,(k+.5)/1000)
     assert.equal(card.id,id)
     assert.equal(card.grade,Recruit.sample(k).id)
   }
 }
-assert.equal(patterns.size,6)
 const next=Run.fresh()
 next.stage=2
-Recruit.draw(next,values(0,0))
+Recruit.draw(next,values(0,0),()=>.25)
 assert.equal(Recruit.cost(next),40)
-assert(Recruit.draw(next,values(.99,.99)))
+assert(Recruit.draw(next,values(.99,.99),()=>.25))
 assert.equal(next.gold,80)
 assert.equal(next.party.length,2)
 
@@ -62,12 +86,10 @@ assert.deepEqual(Run.load(),old)
 // 두 번째 무료 뽑기에서도 같은 F 등급이 나와 끝까지 한 명인 경우다.
 const heroes=Object.keys(DB.heroes)
 const results={}
-for(const [i,id] of heroes.entries()){
+for(const id of heroes){
   const s=Run.fresh()
   for(const stage of [1,2]){
-    // 이미 무료 선택을 마친 뒤 재시도에서 일반 뽑기가 중복된 최악의 경우를 재현한다.
-    if(stage===2){assert(Invites.pending(s));s.invite=null}
-    const card=Recruit.draw(s,values(.999,(i+.5)/heroes.length))
+    const card=draw(s,id,.999)
     assert.equal(card.id,id)
     assert.equal(card.grade,'F')
     assert.equal(card.dup,stage===2)
@@ -98,6 +120,12 @@ for(const [i,id] of heroes.entries()){
 // 첫 보스 이후에는 초반 편성을 되풀이하지 않는다.
 for(let stage=1;stage<=20;stage++){
   assert(Journey.strength(stage+1)>Journey.strength(stage))
-  if(stage>=5)assert.deepEqual(Journey.wave(stage),DB.waves[(stage-1)%10])
+  if(stage%5===0)assert.deepEqual(Journey.wave(stage),DB.waves[(stage-1)%10])
+  else if(stage>=3){
+    const ids=Journey.wave(stage)[1].split(' ')
+    assert(ids.length<=6)
+    assert(ids.some(id=>Object.hasOwn(DB.foes,id)))
+    assert(ids.some(id=>Rivals.has(id)))
+  }
 }
-console.log('빈 원정·저장 호환·F 1명으로 2고개 승리 통과. 첫 전투 시간(초)',results)
+console.log('동료 윷 256조합·24직업 24,000등급 구간·저장 호환·F 1명으로 2고개 승리 통과. 첫 전투 시간(초)',results)
