@@ -109,7 +109,7 @@ window.FlightFx=(()=>{
     if(fx.particles!==false)gust(c,elapsed)
     layout.forEach(({air,landed,focus},i)=>{
       if(fx.particles!==false&&air>.07&&!(focus>.45)){
-        const poses=Array.from({length:19},(_,j)=>motion(i,p-(18-j)*.0037/cue.duration,space,false,fx,cue))
+        const poses=Array.from({length:19},(_,j)=>motion(i,p-(18-j)*.0037/cue.duration,space,fx,cue))
         ribbon(c,poses,-1,silk[0])
         ribbon(c,poses,1,silk[1])
       }

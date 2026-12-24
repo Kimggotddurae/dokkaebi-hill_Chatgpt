@@ -50,7 +50,7 @@ window.DuelUI=(()=>{
         setTimeout(()=>paint(i+1),175)
       }
     }
-    paint($('game').classList.contains('reduce')?frames.length-1:0)
+    paint(0)
   }
   return {show}
 })()

@@ -29,7 +29,7 @@ window.Field=(()=>{
     c.drawImage(scene,0,0)
     Impact.distort(c,scene)
     const particles=Impact.enabled('particles')
-    if(particles)for(let i=0;i<(Impact.reduce?8:32);i++){
+    if(particles)for(let i=0;i<32;i++){
       const x=Math.round((i*117+time*(7+i%8)+6*Math.sin(time+i))%414)
       const y=Math.round((i*127+time*(10+i%5))%208)
       c.fillStyle=last>=8?'#ffe190':i%3?'#ffe3ec':'#ff98ba'
@@ -57,7 +57,7 @@ window.Field=(()=>{
       const scale=u.scale,ht=Math.round(32*scale)
       const xx=Math.round(x),yy=Math.round(y)
       if(!u.enemy&&u.hp>0)allies.push({i:u.i,x:xx+shiftX,y:yy+shiftY,h:ht})
-      if(particles&&!Impact.reduce&&u.mode==='walk'&&u.sprint&&!dead){
+      if(particles&&u.mode==='walk'&&u.sprint&&!dead){
         c.save();c.globalAlpha=.27
         c.translate(xx-11*f,yy)
         c.scale(f*scale,scale);c.translate(-16,-32)

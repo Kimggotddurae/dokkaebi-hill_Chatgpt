@@ -1,14 +1,12 @@
 // 타격 반응은 렌더링 전용 시계로 진행한다. 멈춘 동안에도 잔광과 반동은 이어진다.
 window.Impact=(()=>{
-  let reduced=false, flags={}
-  const still=new Set(['stop','flash','recoil','shake','wave'])
+  let flags={}
   const reactions=new Map()
   const waves=[]
   function configure(opt={}){
     flags={...opt.fx}
-    reduced=!!opt.reduce
   }
-  const enabled=k=>flags[k]!==false&&!(reduced&&still.has(k))
+  const enabled=k=>flags[k]!==false
   function hit(u,v,crit,special,blocked){
     const x=v.x-u.x,y=v.y-u.y
     const d=Math.hypot(x,y)||1
@@ -65,6 +63,5 @@ window.Impact=(()=>{
     }
   }
   function clear(){reactions.clear();waves.length=0}
-  return {configure,enabled,hit,pose,tick,wave,distort,clear,
-    set reduce(value){reduced=!!value},get reduce(){return reduced}}
+  return {configure,enabled,hit,pose,tick,wave,distort,clear}
 })()

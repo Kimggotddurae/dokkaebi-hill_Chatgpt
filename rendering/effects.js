@@ -18,7 +18,7 @@ window.Effects=(()=>{
   const colors=['#fff8dc','#ffbf36','#ff6a41']
   function sparks(x,y,n,palette=colors,dirt=false){
     if(!Impact.enabled('particles'))return
-    for(let i=0;i<(Impact.reduce?Math.ceil(n/3):n);i++){
+    for(let i=0;i<n;i++){
       const a=Math.random()*6.28, v=25+Math.random()*60
       add('speck',x,y,.2+Math.random()*(dirt?.63:.29),{color:palette[i%palette.length],vx:Math.cos(a)*v,vy:dirt?-v:Math.sin(a)*v-23,gravity:dirt?160:95,size:1+Math.random()*2,dirt})
     }
@@ -67,7 +67,7 @@ window.Effects=(()=>{
       add('sweep',x,y,light?.21:.38,{light,flip:u.face,color:u.enemy?'#ffb34e':color})
       if(!light){
         play('dash')
-        if(u.id==='hwarang'&&Impact.enabled('particles'))for(let i=0;i<(Impact.reduce?3:11);i++)add('petal',x,y,.65+Math.random()*.32,{vx:Math.random()*112-56,vy:-21-Math.random()*61})
+        if(u.id==='hwarang'&&Impact.enabled('particles'))for(let i=0;i<11;i++)add('petal',x,y,.65+Math.random()*.32,{vx:Math.random()*112-56,vy:-21-Math.random()*61})
         if(u.id==='tiger')for(let i=-1;i<=1;i++)add('claw',x+i*8,y,.31)
       }
     }
@@ -139,7 +139,7 @@ window.Effects=(()=>{
         const n=Math.ceil(o.size*q)
         r(c,x,y,n,n,color)
       }else if(kind==='txt'){
-        const pop=o.number&&!Impact.reduce?Math.max(0,1-5*p):0
+        const pop=o.number?Math.max(0,1-5*p):0
         c.font='bold '+R(o.sz*(1+pop*.23))+'px G';c.textAlign='center';c.textBaseline='middle'
         c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle='#2b172c';c.fillStyle=color
         x=R(Math.min(371,Math.max(29,x)));y=R(y-Math.sin(p*2.2)*16)
@@ -156,7 +156,7 @@ window.Effects=(()=>{
           r(c,ox-z/2,oy-z/2,z,z,n?color:'#ffffe1')
         }
       }else if(kind==='burst'){
-        if(o.crit&&Impact.enabled('particles')&&!Impact.reduce){
+        if(o.crit&&Impact.enabled('particles')){
           // 치명타는 타격 방향을 따라 빛줄기가 퍼지며 가늘어진다.
           for(let i=-2;i<=2;i++){
             const a=o.angle+i*.43,dx=Math.cos(a),dy=Math.sin(a)
@@ -183,7 +183,7 @@ window.Effects=(()=>{
       }else if(kind==='bolt'){
         let ox=x,oy=y
         for(let i=1;i<=9;i++){
-          const nx=x+Math.sin(i*12.7+i*i+(Impact.reduce?0:Math.floor(a*19)))*9,ny=y-i*12
+          const nx=x+Math.sin(i*12.7+i*i+Math.floor(a*19))*9,ny=y-i*12
           if(i===3||i===6){
             const f=i===3?1:-1
             line(c,ox,oy,ox+12*f,oy-9,'#97f3ff',2)
@@ -217,7 +217,6 @@ window.Effects=(()=>{
     c.globalAlpha=1
   }
   return {emit,tick,draw,tag,styles,
-    set reduce(v){Impact.reduce=v},
     get freeze(){return hold>0&&Impact.enabled('stop')},
     get shake(){return Impact.enabled('shake')?shake:0},
     clear(){list=[];shake=hold=0;Impact.clear()}

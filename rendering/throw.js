@@ -2,21 +2,19 @@
 window.ThrowTiming=(()=>{
   const release=.14,contacts=[.62,.68,.74,.80],slam=1.26
   const riseEnd=1.03,dropStart=1.12,echo=.11
-  const battle=.98,recruit=.98,shortRecruit=.45,turns=3
+  const battle=.98,turns=3
   const unit=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a+(b-a)*t
   const arc=t=>4*t*(1-t),ease=t=>t*t*(3-2*t),tau=Math.PI*2
   const ramp=(t,a,b)=>unit((t-a)/(b-a))
   function timeline(duration,dramatic=false){
-    const at=t=>t/Math.max(duration,.86)
+    const at=t=>t/duration
     return Object.freeze({duration,dramatic,release:at(release),rebound:at(echo),
       landings:Object.freeze(contacts.map((t,i)=>at(i===3&&dramatic?slam:t))),
       focus:dramatic?at(contacts[2]):0})
   }
   const quick=timeline(battle),last=timeline(1.44,true)
-  const reduced=timeline(.86),short=timeline(shortRecruit)
   // 왼쪽 셋만 보고 결정한다. 네 번째 면은 적중과 빗나감 모두 같은 시간에 열린다.
-  function plan(faces,{reduce=false,summon=false}={}){
-    if(reduce)return summon?short:reduced
+  function plan(faces,{summon=false}={}){
     return !summon&&faces?.length===4&&faces[0]===faces[1]&&faces[1]===faces[2]?last:quick
   }
   const placement=[
@@ -27,13 +25,9 @@ window.ThrowTiming=(()=>{
     {x:107,y:58, angle:-20,tipX:123,tipY:-14,spin:-1}
   ].map((stick,i)=>({...stick,launch:quick.release,land:quick.landings[i]}))
   // 면이 바뀌는 순간은 긴 축의 옆면이 보일 때다. 마지막 가락의 앞뒷면은 내리꽂을 때까지 감춘다.
-  function motion(i,p,space,reduce,fx={},cue=quick){
+  function motion(i,p,space,fx={},cue=quick){
     const {x,y,angle,tipX,tipY,spin}=placement[i]
     const tilt=angle*Math.PI/180
-    if(reduce){
-      const height=arc(unit((p-.08)/.73))
-      return {x,y:y-Math.round(6*height),groundX:x,angle:tilt,width:1,height:1,air:height*.12}
-    }
     const t=unit(p)*cue.duration,end=cue.landings[i]*cue.duration
     const hot=i===3&&cue.dramatic
     const flight=ramp(t,release,end)
@@ -86,6 +80,6 @@ window.ThrowTiming=(()=>{
       angle:rad,faceStep:Math.round(3*spin*Math.sin(roll)),turned:flip<0,
       width,height,air,landed,focus,hidden:hot&&t>release&&t<end,sealed:hot&&t>=contacts[2]&&t<end}
   }
-  return {battle,recruit,shortRecruit,turns,placement,plan,quick,motion,
+  return {battle,turns,placement,plan,quick,motion,
     landings:quick.landings,rebound:quick.rebound,swishes:[.14,.30,.46].map(t=>t/battle)}
 })()

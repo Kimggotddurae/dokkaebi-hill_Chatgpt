@@ -1,4 +1,4 @@
-// Node에서 공중제비 수, 화면 밖 잘림, 착지 정렬 및 동작 줄이기를 검사한다.
+// Node에서 공중제비 수, 화면 밖 잘림, 착지 정렬을 검사한다.
 const assert=require('node:assert/strict')
 global.window=global
 require('../rendering/throw.js')
@@ -24,7 +24,7 @@ function particles(p,fx){
     assert(w>0&&h>0)
     count++
   }}
-  const layout=placement.map((_,i)=>motion(i,p,space,false,fx))
+  const layout=placement.map((_,i)=>motion(i,p,space,fx))
   FlightFx.draw(c,layout,p,space,fx)
   return count
 }
@@ -34,27 +34,23 @@ try{
   for(const [i,stick] of placement.entries()){
     assert.equal(stick.land,landings[i])
     assert(stick.launch<stick.land&&stick.land+rebound<1)
-    let previous=motion(i,0,space,false).angle,rotation=0
+    let previous=motion(i,0,space).angle,rotation=0
     const sides=new Set()
     for(let step=0;step<=1000;step++){
-      const t=step/1000,m=motion(i,t,space,false)
+      const t=step/1000,m=motion(i,t,space)
       const delta=m.angle-previous
       rotation+=Math.atan2(Math.sin(delta),Math.cos(delta))
       previous=m.angle
       sides.add(m.faceStep)
       bounds(m,space)
-      for(const compact of [{side:10,top:38},{side:0,top:0}])bounds(motion(i,t,compact,false),compact)
-      const small=motion(i,t,space,true)
-      assert.equal(small.x,stick.x)
-      assert(Math.abs(small.y-stick.y)<=6)
-      assert.equal(small.angle,stick.angle*Math.PI/180)
+      for(const compact of [{side:10,top:38},{side:0,top:0}])bounds(motion(i,t,compact),compact)
     }
     assert.equal(sides.size,7)
     assert(Math.abs(rotation-2*Math.PI*turns*stick.spin)<1e-8)
-    const start=motion(i,0,space,false),end=motion(i,1,space,false)
+    const start=motion(i,0,space),end=motion(i,1,space)
     for(const key of ['x','y','angle','width','height','turned'])assert.equal(start[key],end[key])
     assert.equal(end.turned,false)
-    const at=(t,fx)=>motion(i,t,space,false,fx)
+    const at=(t,fx)=>motion(i,t,space,fx)
     const gathered=at(stick.launch),peak=at((stick.launch+stick.land)/2)
     assert(Math.abs(gathered.x-72)<Math.abs(stick.x-72))
     assert(peak.y<=stick.y-50&&peak.width>0&&peak.height>0)
@@ -73,4 +69,4 @@ try{
     assert.equal(particles(p,{}),particles(p,{}))
   }
 }finally{Math.random=original}
-console.log('윷 세 바퀴, 옆면 7단계, 12,012개 위치, 개별 반동·정지·불티·파문 설정과 동작 줄이기 통과')
+console.log('윷 세 바퀴, 옆면 7단계, 12,012개 위치, 개별 반동·정지·불티·파문 설정 통과')

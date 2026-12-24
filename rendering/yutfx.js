@@ -109,7 +109,7 @@ window.YutFx=(()=>{
   }
   function play(row,chain,opt){
     cancel()
-    if(!row||opt.reduce)return
+    if(!row)return
     const combo=Math.min(chain,4),fx=opt.fx||{}
     const [tint,bright]=colors[row.name]||[gold,white]
     if(fx.shake!==false&&board.animate){

@@ -10,14 +10,14 @@ window.YutUI=(()=>{
   }
   function land(g){
     YutFx.play(Yut.last(g.s),streak(g.s),g.opt)
-    if(g.opt.reduce||!Yut.summary(g.s,false).gain)return
+    if(!Yut.summary(g.s,false).gain)return
     const target=$('yutTotals').querySelector('.latest')
     if(!target)return
     target.classList.add('gain')
     YutSpirit.collect(target,g.time)
   }
   function paint(s,p=1,plan){
-    const reveal=opt.reduce ? .86 : .32
+    const reveal=.32
     paintYut(context,s.throws.at(p<reveal?-2:-1),p,opt,plan)
     if(plan?.dramatic&&p>=plan.focus&&p<plan.landings[3]&&!$('mat').classList.contains('lastStick')){
       $('mat').classList.add('lastStick')
@@ -43,8 +43,7 @@ window.YutUI=(()=>{
           '<strong>+'+total[key]+units[key]+'</strong></span>'
       }).join('')
     }else out.replaceChildren()
-    if(busy)info.textContent=opt.reduce?'윷점을 보는 중…':
-      $('mat').classList.contains('lastStick')?'마지막 한 가락!':'윷가락이 날아오릅니다'
+    if(busy)info.textContent=$('mat').classList.contains('lastStick')?'마지막 한 가락!':'윷가락이 날아오릅니다'
     else if(!latest)info.innerHTML='윷·모가 나오면 <b>한 번 더!</b>'
     else{
       const change=gain?'+'+gain+units[kind]:'최대'
@@ -55,7 +54,7 @@ window.YutUI=(()=>{
     const s=g.s,busy=g.mode==='toss',idle=g.mode==='ready'
     const row=busy?null:Yut.last(s),cost=Yut.cost(s)
     opt=g.opt
-    if(!idle||g.paused||!row||opt.reduce){YutFx.cancel();YutSpirit.clear()}
+    if(!idle||g.paused||!row){YutFx.cancel();YutSpirit.clear()}
     const combo=busy?0:streak(s)
     const button=$('toss')
     if(!busy)$('mat').classList.remove('lastStick')

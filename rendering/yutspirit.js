@@ -59,7 +59,7 @@ window.YutSpirit=(()=>{
   }
   // 1도트=게임 좌표 2px. 브라우저 확대와 세로 배치를 모두 반영하고 비행 중 회전하면 조용히 끝낸다.
   function collect(target,time){
-    if(!Impact.enabled('particles')||Impact.reduce)return
+    if(!Impact.enabled('particles'))return
     const icon=target.querySelector('canvas')
     const rect=game.getBoundingClientRect()
     if(!icon||!rect.width||!rect.height)return
@@ -99,7 +99,7 @@ window.YutSpirit=(()=>{
     }
   }
   function paint(time,ready){
-    if(!ready||Impact.reduce||!Impact.enabled('particles'))return clear()
+    if(!ready||!Impact.enabled('particles'))return clear()
     if(flight)deliver(time)
     if(mat.classList.contains('free'))
       orbit(time,mat.classList.contains('lucky'))

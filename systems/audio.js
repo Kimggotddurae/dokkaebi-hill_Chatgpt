@@ -181,12 +181,8 @@ window.Sounds = (() => {
     tone(fx,land+.012,.074,.066,890,1450,'triangle')
   }
 
-  function toss(t,{plan=window.ThrowTiming.quick,duration=plan.duration,reduce=false,summon=false}={}) {
+  function toss(t,{plan=window.ThrowTiming.quick,duration=plan.duration,summon=false}={}) {
     // 영입과 윷점 모두 그림의 투척 시각을 쓴다. 바람의 샘플 위치를 지정해 게임 난수를 쓰지 않는다.
-    if(reduce){
-      tone(fx,t+duration*.86,.072,.098,710,456,'triangle')
-      return
-    }
     const {landings,rebound}=plan
     const at=phase=>t+phase*duration
     const release=at(plan.release)

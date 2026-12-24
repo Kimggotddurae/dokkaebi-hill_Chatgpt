@@ -64,7 +64,7 @@ window.SummonFx=(()=>{
     c.globalAlpha=1
   }
   function mount(stage,card,casting){
-    const reduced=Impact.reduce,particles=Impact.enabled('particles'),wave=Impact.enabled('wave')
+    const particles=Impact.enabled('particles'),wave=Impact.enabled('wave')
     const lucky=stage.classList.contains('lucky'),opening=stage.classList.contains('opening')
     const color=card?Recruit.detail(card.grade).color:gold
     stage.style.setProperty('--draw-color',color)
@@ -122,7 +122,6 @@ window.SummonFx=(()=>{
       }
       c.restore()
     }
-    if(reduced){draw(0);return ()=>{}}
     if(casting)return p=>draw(p,p)
     draw(0)
     let last=start

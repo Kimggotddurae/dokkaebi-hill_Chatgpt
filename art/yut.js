@@ -220,19 +220,19 @@
     ctx.clearRect(0,0,width,height);
     ctx.translate(space.side,space.top);
     const cue=plan||ThrowTiming.quick,fx=opt.fx||{},t=p*cue.duration
-    const flying=!opt.reduce&&p>0&&p<1
+    const flying=p>0&&p<1
     if(flying)FocusFx.board(ctx,t,cue,fx)
     ctx.drawImage(mat,0,0);
     if(flying)FocusFx.launch(ctx,t,cue,fx)
-    const layout=placement.map((_,i)=>motion(i,p,space,opt.reduce,fx,cue));
+    const layout=placement.map((_,i)=>motion(i,p,space,fx,cue));
     layout.forEach((m,i)=>draw(ctx,m,i,faces[i],true));
     if(flying&&fx.particles!==false){
-      // 2장의 짧은 잔상. 동작 줄이기와 파편 설정을 그대로 따른다.
+      // 2장의 짧은 잔상. 파편 설정을 그대로 따른다.
       layout.forEach((m,i)=>{
         if(m.air<.25||m.focus>.4)return
         for(const [delay,alpha] of [[.031,.13],[.016,.26]]){
           ctx.globalAlpha=alpha*m.air
-          draw(ctx,motion(i,p-delay/cue.duration,space,false,fx,cue),i,faces[i],false)
+          draw(ctx,motion(i,p-delay/cue.duration,space,fx,cue),i,faces[i],false)
         }
       })
       ctx.globalAlpha=1
@@ -243,13 +243,6 @@
       draw(ctx,m,i,faces[i],false)
     })
     if(flying)FocusFx.strike(ctx,t,cue,fx)
-    if(opt.reduce&&p>0&&p<1) {
-      // 네 칸이 하나씩 차는 정적인 진행 표시
-      for(let i=0;i<4;i++){
-        ctx.fillStyle=ink;ctx.fillRect(52+11*i,107,8,6);
-        ctx.fillStyle=p>=i*.25?gold:'#886149';ctx.fillRect(53+11*i,108,6,4);
-      }
-    }
     ctx.restore();
   };
 })();

@@ -1,6 +1,6 @@
 // 타이틀이 닫힐 때만 원정을 연다. 이 화면에서는 뽑기, 시간, 전투를 진행하지 않는다.
 window.TitleUI=(()=>{
-  function open(opt,enter){
+  function open(enter){
     const screen=$('titleScreen'),button=$('enterGame'),scene=$('titleScene')
     let frame=0,previous=-1,paint
     function label(){
@@ -42,7 +42,7 @@ window.TitleUI=(()=>{
     window.addEventListener('storage',label)
     document.addEventListener('keydown',key)
     label();resize()
-    if(!opt.reduce)frame=requestAnimationFrame(animate)
+    frame=requestAnimationFrame(animate)
     document.fonts.load('bold 38px G','도깨비 고개').then(()=>{
       TitleArt.lettering($('titleWord'))
       $('gameName').classList.add('painted')

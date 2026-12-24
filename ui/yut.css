@@ -38,7 +38,7 @@
 .vertical #yutTotals.many strong{font-size:21px}
 #boss:not(:empty)+#yutTotals{top:123px}
 .vertical #boss:not(:empty)+#yutTotals{top:116px}
-@media(prefers-reduced-motion:no-preference){#streak:not(:empty),#faces .lit{animation:reveal .23s ease-out}@keyframes reveal{from{scale:.76;filter:brightness(1.8)}}}
+#streak:not(:empty),#faces .lit{animation:reveal .23s ease-out}@keyframes reveal{from{scale:.76;filter:brightness(1.8)}}
 .yutBurst{position:absolute;left:-12px;top:-12px;width:312px;height:276px;pointer-events:none}
 #mat.chain{box-shadow:0 0 0 3px #fff5b0,0 0 0 5px #f79528,0 0 23px #ff852f}
 .chain #streak:not(:empty){background:linear-gradient(#862135 0 8%,#ba2d38 8% 51%,#a32331 51% 92%,#751d2a 92%);box-shadow:0 0 0 2px #fff6ab,0 0 0 4px #712236;color:#fffcd8}

@@ -78,4 +78,3 @@
 .vertical .drawBtns .primary canvas{width:40px}
 .vertical .drawText b,.vertical .invite b{font-size:30px}
 .vertical .revealHero canvas{width:171px}
-#game.reduce *,#game.reduce *:before,#game.reduce *:after{animation:none!important;transition:none!important}

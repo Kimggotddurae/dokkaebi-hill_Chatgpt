@@ -1,13 +1,16 @@
 // 화면 상태와 사용자 입력. 전투와 윷점 결과는 각각 독립적인 시스템에서 계산한다.
 (() => {
-  const opt={speed:1,music:true,sfx:true,muted:false,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,fx:{}}
-  try{Object.assign(opt,JSON.parse(localStorage.getItem('palja.opts')||'{}'))}catch{}
+  const opt={speed:1,music:true,sfx:true,muted:false,fx:{}}
+  // 현재 쓰는 설정만 가져와서 이전 버전의 폐기된 키는 다음 저장 때 정리한다.
+  try{
+    const saved=JSON.parse(localStorage.getItem('palja.opts')||'{}')
+    for(const key of Object.keys(opt))if(Object.hasOwn(saved,key))opt[key]=saved[key]
+  }catch{}
   const g={s:null,opt,mode:'ready',paused:false,message:'',time:0,timer:0,go:false}
   const draw=()=>HUD.update(g)
   const pref=()=>{
     Sounds.settings(opt.music&&!opt.muted,opt.sfx&&!opt.muted)
     Impact.configure(opt)
-    $('game').classList.toggle('reduce',opt.reduce)
     try{localStorage.setItem('palja.opts',JSON.stringify(opt))}catch{}
   }
   function ready(message=''){
@@ -27,9 +30,9 @@
     if(g.mode!=='ready'||g.paused||!Yut.toss(g.s))return
     window.Stats?.event('toss',g.s,!go,due)
     Run.save(g.s)
-    g.throwPlan=ThrowTiming.plan(g.s.throws.at(-1),opt)
+    g.throwPlan=ThrowTiming.plan(g.s.throws.at(-1))
     g.mode='toss';g.timer=0;g.go=go;draw()
-    Sounds.play('toss',{plan:g.throwPlan,duration:g.throwPlan.duration,reduce:opt.reduce})
+    Sounds.play('toss',{plan:g.throwPlan,duration:g.throwPlan.duration})
   }
   function battle(){
     const s=g.s
@@ -119,7 +122,7 @@
       case 'close':Dialogs.close();break
       case 'opt':
         opt[v]=!opt[v]
-        if(v!=='reduce'&&opt[v])opt.muted=false
+        if(opt[v])opt.muted=false
         pref();Dialogs.settings(g);draw();break
       case 'impacts':ImpactUI.show(opt);break
       case 'fx':opt.fx[v]=opt.fx[v]===false;pref();ImpactUI.show(opt);break
@@ -311,7 +314,7 @@
   })
   document.addEventListener('visibilitychange',()=>Sounds.suspend(document.hidden))
   window.addEventListener('resize',HUD.resize)
-  TitleUI.open(opt,()=>{
+  TitleUI.open(()=>{
     g.s=Run.load(Challenge.active())
     HUD.resize();pref();Art.roof();Art.logo();ready()
     Sounds.unlock();Sounds.play('button')

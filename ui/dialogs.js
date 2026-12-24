@@ -29,7 +29,7 @@ window.Dialogs=(()=>{
     const opt=g.opt
     const line=(label,k)=>'<div class="setting">'+label+btn('opt',opt[k]?'켜짐':'꺼짐','mini '+(opt[k]?'active':''),k)+'</div>'
     const privacy=window.PrivacyUI?.setting()||''
-    show('설정',line('배경 음악','music')+line('효과음','sfx')+line('동작 줄이기','reduce')+'<div class="setting">타격 연출'+btn('impacts','세부 설정','mini')+'</div>'+privacy+(opt.muted?'<p class="note">전체 음소거 중입니다. 상단 소리 버튼으로 해제할 수 있어요.</p>':'')+'<p class="note">원정은 이 브라우저에 자동 저장됩니다. 전투 중에 닫으면 직전 준비 단계부터 이어집니다.</p><div class="rowBtns">'+btn('reset','새 원정','mini')+(location.protocol.startsWith('http')&&document.querySelector('meta[name=download]')?'<a href="DokkaebiHill.zip" download class="mini">게임 다운로드</a>':'')+btn('close','닫기','mini')+'</div>','settings')
+    show('설정',line('배경 음악','music')+line('효과음','sfx')+'<div class="setting">타격 연출'+btn('impacts','세부 설정','mini')+'</div>'+privacy+(opt.muted?'<p class="note">전체 음소거 중입니다. 상단 소리 버튼으로 해제할 수 있어요.</p>':'')+'<p class="note">원정은 이 브라우저에 자동 저장됩니다. 전투 중에 닫으면 직전 준비 단계부터 이어집니다.</p><div class="rowBtns">'+btn('reset','새 원정','mini')+(location.protocol.startsWith('http')&&document.querySelector('meta[name=download]')?'<a href="DokkaebiHill.zip" download class="mini">게임 다운로드</a>':'')+btn('close','닫기','mini')+'</div>','settings')
   }
   function end(s,answered=false){
     const heading=s.day?'오늘의 도전 종료':'원정 종료'
