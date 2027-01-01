@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="ui/formation.css?v=14">
 <link rel="stylesheet" href="ui/expedition.css?v=14">
 <link rel="stylesheet" href="ui/matchups.css?v=14">
-<link rel="stylesheet" href="ui/tutorial.css?v=14">
+<link rel="stylesheet" href="ui/tutorial.css?v=34">
 <link rel="stylesheet" href="ui/arrival.css?v=14">
 </head>
 <body>
@@ -114,14 +114,14 @@
 <script src="art/title.js?v=14"></script><script src="ui/title.js?v=14"></script>
 <script src="art/matchups.js?v=14"></script><script src="ui/matchups.js?v=14"></script>
 <section id="lesson" hidden aria-label="처음 배우기">
-  <div id="spot"></div>
+  <div id="spot" aria-hidden="true"><span class="lessonPointer"></span></div>
   <div id="lessonCard">
     <div aria-live="polite"><b id="lessonTitle"></b><span id="lessonIndex"></span></div>
     <p id="lessonHint"></p>
-    <div><span>빛나는 곳을 누르세요</span><button type="button" id="skipLesson">건너뛰기</button></div>
+    <div><span id="lessonAction">금빛 버튼을 누르세요</span><button type="button" id="skipLesson">건너뛰기</button></div>
   </div>
 </section>
 <button type="button" id="endPractice" hidden>연습 끝 · 타이틀로</button>
-<script src="ui/arrival.js?v=14"></script><script src="ui/tutorial.js?v=14"></script>
+<script src="ui/arrival.js?v=14"></script><script src="ui/lesson-focus.js?v=34"></script><script src="ui/tutorial.js?v=34"></script>
 <script src="app.js?v=14"></script>
 </body></html>

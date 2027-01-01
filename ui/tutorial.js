@@ -8,11 +8,13 @@ window.Tutorial=(()=>{
     ['#toss','이번엔 전투용 윷이에요','개는 보호막, 모는 공격력! 윷과 모가 나오면 무료로 한 번 더 던져요.'],
     ['#start','자동 전투를 시작하세요','남은 무료 윷은 자동으로 던져요. 승리하면 마을에서 쉬거나 장비를 강화할 수 있어요.']
   ]
+  // 연습은 타이틀을 자동으로 통과한다. 대신 끝난 전투에서 타이틀로 돌아가기까지 여섯 번을 안내한다.
+  const last=['#endPractice','첫 연습을 마쳤어요!','연습 결과는 저장되지 않아요. 첫 화면에서 원정을 시작하거나 이어 가세요.']
   let practice=false,active=false,focus=null,raf=0
   const seen='hill.taught'
   function boot(g){
     const layer=$('lesson'),hole=$('spot'),box=$('lessonCard'),skip=$('skipLesson')
-    const learn=$('learn')
+    const learn=$('learn'),end=$('endPractice')
     function finish(){
       cancelAnimationFrame(raf)
       active=false;focus=null;layer.hidden=true
@@ -22,57 +24,49 @@ window.Tutorial=(()=>{
     function next(){
       if(!g.s)return 0
       if(g.mode==='toss'||Dialogs.current==='casting'||g.go)return -1
-      if(g.mode==='battle'||g.mode==='after')return 6
+      if(g.mode==='battle')return practice?-1:steps.length
+      if(g.mode==='after')return practice&&g.timer<1.45?-1:steps.length
       if(Dialogs.current==='summon')return g.s.party.length?3:2
       if(!g.s.party.length)return 1
       return g.s.throws.length?5:4
-    }
-    function position(el){
-      const r=el.getBoundingClientRect(),w=innerWidth,h=innerHeight
-      const x=Math.max(5,r.left-5),y=Math.max(5,r.top-5)
-      const bottom=Math.min(h-5,r.bottom+5)
-      Object.assign(hole.style,{left:x+'px',top:y+'px',width:Math.min(w-5,r.right+5)-x+'px',height:bottom-y+'px'})
-      const left=Math.max(9,Math.min(w-9-box.offsetWidth,(r.left+r.right-box.offsetWidth)/2))
-      const above=y>h-bottom
-      const top=Math.max(7,Math.min(h-7-box.offsetHeight,above?y-box.offsetHeight-15:bottom+15))
-      box.style.left=left+'px';box.style.top=top+'px'
     }
     let revealUntil=0
     function tick(){
       if(!active)return
       const i=next()
-      if(i===steps.length){
-        if(!practice)return finish()
-        layer.hidden=true;focus=null
-        $('endPractice').hidden=false
-        return
-      }
-      const step=steps[i],el=step&&document.querySelector(step[0])
+      const complete=i===steps.length
+      if(complete&&!practice)return finish()
+      // 전투 중에도 바로 그만둘 수 있다. 결과 연출이 끝나면 같은 버튼을 마지막 단계로 안내한다.
+      const showExit=practice&&(g.mode==='battle'||g.mode==='after')
+      if(end.hidden===showExit)end.hidden=!showExit
+      if(skip.hidden!==complete)skip.hidden=complete
+      const step=complete?last:steps[i],el=step&&document.querySelector(step[0])
       // 공개 순간에는 결과가 보이도록 먼저 음영을 걷고 다음 버튼의 입력은 바로 받는다.
       if(el!==focus)revealUntil=performance.now()+(i===3?1450:i===5?900:0)
       layer.hidden=!el||performance.now()<revealUntil
       if(el){
         if(el!==focus){
-          $('lessonIndex').textContent=(i+1)+' / '+steps.length
+          $('lessonIndex').textContent=(practice?i:i+1)+' / '+steps.length
           $('lessonTitle').textContent=step[1]
           $('lessonHint').textContent=step[2]
+          $('lessonAction').textContent=LessonFocus.action(el)
           if(i===2||i===3)el.scrollIntoView({block:'nearest',inline:'nearest'})
           el.focus({preventScroll:true})
         }
-        position(el)
+        if(!layer.hidden)LessonFocus.position(el,hole,box)
       }
       focus=el
       raf=requestAnimationFrame(tick)
     }
     // 안내 중에는 강조한 버튼과 건너뛰기만 활성화한다. 드래그와 스크롤은 그대로 허용한다.
-    const allowed=el=>el===skip||el===$('endPractice')||focus?.contains(el)
+    const allowed=el=>el===skip||el===end||focus?.contains(el)
     document.addEventListener('click',e=>{
       if(!active||allowed(e.target))return
       e.stopImmediatePropagation();e.preventDefault()
     },true)
     document.addEventListener('keydown',e=>{
       if(!active||e.altKey||e.ctrlKey||e.metaKey)return
-      const exit=$('endPractice').hidden?skip:$('endPractice')
+      const exit=end.hidden?skip:end
       if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();finish();return}
       if(e.key==='Tab'){
         e.preventDefault();e.stopImmediatePropagation()
@@ -86,7 +80,7 @@ window.Tutorial=(()=>{
       }
     },true)
     skip.onclick=finish
-    $('endPractice').onclick=finish
+    end.onclick=finish
     learn.onclick=()=>{
       practice=true;active=true;focus=$('enterGame')
       skip.textContent='연습 끝내기'
